@@ -43,7 +43,7 @@ let checker (n1, n2, char, str) =
 let checker' (n1, n2, char, str) = match (str.[n1 - 1], str.[n2 - 1]) with
   | c, c' when c = char && c' = char  -> false
   | c, c' when c = char || c' = char  -> true
-  | _ -> false
+  | _ -> false 
 
 let naloga1 string =
   let lines = List.map formatter (string_to_list string) in
