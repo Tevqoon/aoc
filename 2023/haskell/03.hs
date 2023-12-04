@@ -1,4 +1,4 @@
-import Data.Char
+import Data.Char (isDigit)
 import Data.List
 import Data.Matrix
 import Data.Maybe
@@ -11,7 +11,7 @@ type Symbols = String
 
 -- Returns the 9 coordinates around the given one
 getNeighbors :: Indices -> [Indices]
-getNeighbors (x, y) = [(x + i, y + j) | i <- [-1..1], j <- [-1..1], (i, j) /= (0, 0)]
+getNeighbors (x, y) = [(x + i, y + j) | i <- [-1..1], j <- [-1..1]]
 
 -- Gives all the coordinates around the supplied ones
 allNeighbors :: [Indices] -> [Indices]
@@ -46,17 +46,18 @@ safeGet1 m (x, y) = safeGet x y m
 
 -- Tests whether the given number in the matrix touches a symbol
 testNum :: Schematic -> Symbols -> IndexNum -> Bool
-testNum m symb is = not $ null $ intersect symb $ mapMaybe (safeGet1 m) (allNeighbors is)
+testNum m symb is = not $ null $ intersect symb neighborValues
+  where neighborValues = mapMaybe (safeGet1 m) (allNeighbors is)
 
 -- Extracts all nonnumeric non '.' symbols out of a given char matrix
-symbols :: Schematic -> Symbols
-symbols = nub . filter (not . isDigit) . filter ('.'/=) . toList
+getSymbols :: Schematic -> Symbols
+getSymbols = nub . filter (not . isDigit) . filter ('.'/=) . toList
 
--- Sums all the numbers touching symbols
+-- Sums all the numbers touching the symbols
 solve1 :: Schematic -> Int
 solve1 m = sum . map (indicesNum m) . filter (testNum m symb) $ nums
   where nums = getNums m
-        symb = symbols m
+        symb = getSymbols m
 
 -- Get the indices of all the stars in a matrix
 getStars :: Schematic -> [Indices]
@@ -64,7 +65,7 @@ getStars = catMaybes . toList . mapPos (predMaybe (=='*'))
 
 -- If the gear touches exactly two numbers, multiply them.
 processGear :: Schematic -> [IndexNum] -> Indices -> Maybe Int
-processGear m nums gear = case touching of 
+processGear m nums gear = case touching of
                           [x, y] -> Just (x * y)
                           _      -> Nothing
   where touching = map (indicesNum m) (touchingNums gear nums)
