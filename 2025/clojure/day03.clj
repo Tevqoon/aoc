@@ -1,15 +1,13 @@
 (ns day03
   (:require [clojure.string :as str]))
 
-(defn digits [n]
-  "Reads a string of digits into a vector of digits"
-  (map #(read-string (str %)) n))
-
-(defn parse [input]
+(defn parse 
+  "Lines of numbers -> vec of vec of digits."
+  [input]
   (->>
     input
     str/split-lines
-    (map digits)
+    (mapv (fn [n] (map #(Character/digit % 10) n)))
     ))
 
 (def sample
@@ -20,49 +18,13 @@
 
 (def input (->> "input/day03.txt" slurp str/trim parse))
 
-(defn make-pairs [row]
-  "Naive quadratic solution for part 1"
-  (loop [others row
-         pairs  []]
-    (if-let [[elem & others] others]
-      (recur others (apply conj pairs (map (fn [x] [elem x]) others)))
-      pairs)))
-
-(defn numerify [[a b]]
-  (+ (* 10 a) b))
-
-(defn process-line [row]
-  (->>
-    row
-    make-pairs
-    (map numerify)
-    (apply max)))
-
-
-(process-line (first sample))
-
-(defn part1-old [cells]
-  (->>
-    cells
-    (map process-line)
-    (apply +)
-    )
-  )
-
-;; (part1 sample)
-(part1 input)
-
-;;; Part 2 will require simple dynamic programming. Question is how best to do it in Clojure
-;;; Seems like the memoize function
-
-;; A possibility to avoid the `def memoize fn` pattern
-;; (defmacro defn-memo [name & body]
-;;   `(def ~name (memoize (fn ~@body))))
-
-(defn dcat [ds]
+(defn dcat
+  "Concatenate a list of digits into a number."
+  [ds]
   (reduce (fn [acc d] (+ (* 10 acc) d)) 0 ds))
 
-(def power
+(def power 
+  "Calculate the maximal power of (at most) n digits in a line of capacitors."
   (memoize
     (fn [n [x & xs]]
       (if (or (zero? n) (nil? x))
@@ -71,26 +33,23 @@
           (conj (power (dec n) xs) x)
           (power n xs))))))
 
-(map (fn [x] (power 2 x)) sample)
-(power 12 (first sample))
+(defn solve
+  "Calculate the power for each row and sum them up."
+  [n]
+  (fn [cells]
+    (->>
+      cells
+      (map (partial power n))
+      (map dcat)
+      (apply +)
+      )))
 
-(defn part1 [cells]
-  (->>
-    cells
-    (map (fn [xs] (power 2 xs)))
-    (map dcat)
-    (apply +)
-    ))
+(def part1 (solve 2))
 
 (part1 sample)
+(println (part1 input))
 
-(defn part2 [cells]
-  (->>
-    cells
-    (map (fn [xs] (power 12 xs)))
-    (map dcat)
-    (apply +)
-    ))
+(def part2 (solve 12))
 
 (part2 sample)
 (println (part2 input))

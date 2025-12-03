@@ -13,7 +13,7 @@
 
 (def sample (parse "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124"))
 
-(def input (parse (str/trim (slurp "input/day02.txt"))))
+(def input (->> "input/day02.txt" slurp str/trim parse))
 
 (defn repeated? [num]
   (let [digits (str num)
@@ -33,16 +33,15 @@
     (apply +)
     ))
 
-;; (part1 input)
+(println "Part 1: " (part1 input))
 
 (defn multirepeated? [num]
   "Split number into all possible subsequences, check if any are repetitions."
   (let [digits (str num)
         len    (count digits)]
     (->>
-      (map
-        (fn [n] (apply = (partition-all n digits)))
-        (range 1 len))
+      (range 1 len)
+      (map (fn [n] (apply = (partition-all n digits))))
       (some true?))
     ))
 
@@ -56,4 +55,5 @@
     (apply +)
     ))
 
-(part2 input)
+;; slow
+(println "Part 2: " (part2 input))
