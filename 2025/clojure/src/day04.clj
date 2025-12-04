@@ -29,11 +29,8 @@
         :when (not= [x y] [0 0])]
     [x y]))
 
-(defn grid-maybe [input x y]
-  (nth (nth input x nil) y nil))
-
 (defn removable? [grid x y]
-  (< (count (filter (fn [[dx dy]] (grid-maybe grid (+ x dx) (+ y dy))) neighbors))
+  (< (count (filter (fn [[dx dy]] (get-in grid [(+ x dx) (+ y dy)])) neighbors))
     4))
 
 (defn part1 [grid]
@@ -42,7 +39,7 @@
     (->>
       (for [x     (range lx)
             y     (range ly)
-            :when (grid-maybe grid x y)]
+            :when (get-in grid [x y])]
         (removable? grid x y))
       (filter identity)
       count
@@ -54,7 +51,7 @@
 (defn step
   "The next state of a cell."
   [grid x y]
-  (if (grid-maybe grid x y)
+  (if (get-in grid [x y])
     (not (removable? grid x y))
     false))
 
@@ -75,11 +72,7 @@
       (recur next-grid))))
 
 (defn count-grid [grid]
-  (->>
-    grid
-    (map (partial filter identity))
-    (map count)
-    (apply +)))
+  (count (filter identity (flatten grid))))
 
 (defn part2 [grid]
   (- (count-grid grid)
