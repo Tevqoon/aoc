@@ -1,1 +1,3 @@
-{:deps {org.clojure/clojure {:mvn/version "1.11.1"}}}
+{:deps    {org.clojure/clojure                      {:mvn/version "1.11.1"}
+           com.clojure-goes-fast/clj-async-profiler {:mvn/version "1.4.0"}}
+ :aliases {:prof {:jvm-opts ["-Djdk.attach.allowAttachSelf"]}}}

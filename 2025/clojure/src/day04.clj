@@ -1,13 +1,16 @@
 (ns day04
   (:require [clojure.string :as str]))
 
+
 (defn parse
+  "Using a set of coordinates in the second solution."
   [input]
-  (->>
-    input
-    str/trim
-    str/split-lines
-    (mapv (partial mapv (partial = \@)))))
+  (let [lines (str/split-lines (str/trim input))]
+    (set
+      (for [[x row] (map-indexed vector lines)
+            [y ch]  (map-indexed vector row)
+            :when   (= ch \@)]
+        [x y]))))
 
 (def sample
   (parse "..@@.@@@@.
@@ -29,41 +32,18 @@
         :when (not= [x y] [0 0])]
     [x y]))
 
-(defn removable? [grid x y]
-  (< (count (filter (fn [[dx dy]] (get-in grid [(+ x dx) (+ y dy)])) neighbors))
+(defn removable? [grid [x y]]
+  (< (count (filter (fn [[dx dy]] (contains? grid [(+ x dx) (+ y dy)])) neighbors))
     4))
 
 (defn part1 [grid]
-  (let [lx (count grid)
-        ly (count (first grid))]
-    (->>
-      (for [x     (range lx)
-            y     (range ly)
-            :when (get-in grid [x y])]
-        (removable? grid x y))
-      (filter identity)
-      count
-      )))
+  (count (filter (partial removable? grid) grid)))
 
 (part1 sample)
 (println (part1 input))
 
-(defn step
-  "The next state of a cell."
-  [grid x y]
-  (if (get-in grid [x y])
-    (not (removable? grid x y))
-    false))
-
-(defn step-grid
-  "Remove all the rolls of paper we can."
-  [grid]
-  (let [lx (count grid)
-        ly (count (first grid))]
-    (mapv (fn [x]
-            (mapv (fn [y] (step grid x y))
-              (range ly)))
-      (range lx))))
+(defn step-grid [grid]
+  (into #{} (filter (fn [cell] (not (removable? grid cell))) grid)))
 
 (defn process-grid [grid]
   (let [next-grid (step-grid grid)]
@@ -71,12 +51,8 @@
       grid
       (recur next-grid))))
 
-(defn count-grid [grid]
-  (count (filter identity (flatten grid))))
-
 (defn part2 [grid]
-  (- (count-grid grid)
-    (count-grid (process-grid grid))))
+  (- (count grid) (count (process-grid grid))))
 
 (part2 sample)
-(println (part2 input))
+(time (part2 input))
