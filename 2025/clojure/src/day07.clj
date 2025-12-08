@@ -3,16 +3,8 @@
   (:require [clojure.set :as set]))
 
 (defn parse [input]
-  (let [[start & lines] (str/split-lines (str/trim input))
-        splits          (set
-                          (for [[x row] (map-indexed vector lines)
-                                [y ch]  (map-indexed vector row)
-                                :when   (= ch \^)]
-                            [x y]))
-        starty          (first (for [[y ch] (map-indexed vector start)
-                                     :when  (= ch \S)]
-                                 y))]
-    [#{[0 starty]} splits]))
+  (let [[start & lines] (str/split-lines input)]
+    [(vec lines) (str/index-of start "S") (count lines)]))
 
 (def sample (parse ".......S.......
 ...............
@@ -32,34 +24,41 @@
 ..............."))
 (def input (parse (slurp "input/day07.txt")))
 
-
 (defn step-point [grid [x y]]
-  (if (contains? grid [x y])
+  (if (= \^ (get-in grid [x y]))
     [1 #{[(inc x) (inc y)] [(inc x) (dec y)]}]
-    [0 #{[(inc x) y]}]
-    ))
+    [0 #{[(inc x) y]}]))
 
 (defn step [grid [total points]]
   (let [stepped         (map (partial step-point grid) points)
         [counts points] (apply map vector stepped)
         total           (+ total (apply + counts))
-        points          (apply set/union points)
-        ]
-    [total points]
-    ))
+        points          (apply set/union points)]
+    [total points]))
 
-sample
-
-(->> [0 #{[0 7]}]
-  (step (second sample))
-  (step (second sample))
-  (step (second sample))
-  )
-
-(defn part1 [[start grid]]
-  (let [n (count grid)]
-    (first (nth (iterate (partial step grid) [0 start]) n))))
+(defn part1 [[grid start endx]]
+  (first (nth (iterate (partial step grid) [0 #{[1 start]}]) endx)))
 
 (part1 sample)
 (println (part1 input))
+
+;; Part 2 - dynamic programming
+
+(def go2
+  (memoize
+    (fn [grid endy [x y]]
+      (case (get-in grid [x y] nil)
+        nil 1
+        \^  (+
+              (go2 grid endy [(inc x) (dec y)])
+              (go2 grid endy [(inc x) (inc y)]))
+        (go2 grid endy [(inc x) y])
+        ))))
+
+(defn part2 [[grid start endx]]
+  (go2 grid endx [1 start]))
+
+(part2 sample)
+(println (part2 input))
+
 
