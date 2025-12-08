@@ -5,60 +5,71 @@
   (if (empty? m) m
     (apply mapv vector m)))
 
-(defn parse [input]
-  (let [lines
-        (->>
-          (str/split-lines input)
-          (mapv str/trim)
-          (mapv (fn [l] (str/split l #" +"))))
-        nums (transpose (mapv (partial mapv parse-long) (pop lines)))
-        ops  (mapv (fn [x] (case x "+" + "*" *)) (peek lines))]
+(defn parse1 [input]
+  (let [lines (->>
+                input
+                str/split-lines
+                (mapv str/trim)
+                (mapv (fn [l] (str/split l #" +"))))
+        nums  (transpose (mapv (partial mapv parse-long) (pop lines)))
+        ops   (mapv (fn [x] (case x "+" + "*" *)) (peek lines))]
     [nums ops]))
 
-(def sample (parse "123 328  51 64 
+(def sample "123 328  51 64 
  45 64  387 23 
   6 98  215 314
-*   +   *   +  "))
+*   +   *   +  ")
+(def input (slurp "input/day06.txt"))
 
-(def input (parse (slurp "input/day06.txt")))
-
-sample
-
-(defn part1 [[nums ops]]
-  (apply + (mapv (partial apply) ops nums)))
+(defn part1 [input]
+  (let [[nums ops] (parse1 input)]
+    (apply + (mapv (partial apply) ops nums))))
 
 (part1 sample)
 (println (part1 input))
 
+;;; Part 2
+
 (defn digits [n]
   (map #(read-string (str %)) (str n)))
 
-(defn dcat
-  "Concatenate a list of digits into a number."
-  [ds]
+(defn dcat [ds]
   (reduce (fn [acc d] (+ (* 10 acc) d)) 0 ds))
 
-(def digit-line
-  (->> sample
-    first
-    last
-    (map digits)))
+(defn all-space? [xs]
+  (every? (partial = \space) xs))
 
-(defn get-numbers [line]
-  (loop [in-nums  (map digits line)
-         out-nums []]
-    (if (empty? in-nums)
-      out-nums
-      (recur
-        (filter not-empty (mapv rest in-nums))
-        (conj out-nums (dcat (mapv first in-nums)))))))
+(defn parse2 [input]
+  (->>
+    input
+    str/split-lines
+    transpose
+    (partition-by all-space?)
+    (filter #(not (all-space? (first %))))))
 
-(dcat (mapv first [[6 2] [6] [7]]))
-(filter not-empty (mapv rest [[6 2] [6] [7]]))
+(defn lossy-read [chars]
+  (->>
+    chars
+    (drop-while (partial = \space))
+    (map #(Character/digit % 10))
+    (take-while (partial not= -1))
+    dcat))
 
-(defn part2 [[nums ops]]
-  (apply + (mapv (partial apply) ops (mapv get-numbers nums))))
+(defn compute-chunk [chunk]
+  (let [op (case (last (first chunk)) \+ + \* *)]
+    (apply op (map lossy-read chunk))))
 
-(mapv get-numbers (first sample))
+(map compute-chunk (parse2 sample))
 
-(first sample)
+(defn part2 [input]
+  (->>
+    input
+    parse2
+    (map compute-chunk)
+    (apply +)))
+
+(part2 sample)
+(println (part2 input))
+
+
+
