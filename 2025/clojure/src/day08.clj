@@ -1,18 +1,40 @@
 (ns day08
   (:require
     [clojure.string :as str]
-    [clojure.set :as set]
     [clojure.data.priority-map :refer [priority-map]]
     [jordanlewis.data.union-find :as uf]))
 
-(defn parse-line [line]
-  (mapv parse-long(str/split line #",")))
+(defn get-pairs [s]
+  (let [v (vec s)]
+    (for [i (range (count v))
+          j (range (inc i) (count v))]
+      #{(v i) (v j)})))
 
-(parse-line "57,618,57")
+(defn euclidean2 [p1 p2]
+  (->>
+    (map - p1 p2)
+    (map #(* % %))
+    (apply +)))
+
+(defn compute-distances
+  "Compute all of the pairwise distances between points, sorted."
+  [points]
+  (let [pairs (get-pairs points)]
+    (->>
+      (reduce (fn [pm pair] (assoc pm pair (apply euclidean2 pair)))
+        (priority-map)
+        pairs)
+      (map first))))
 
 (defn parse [input]
-  (let [lines (str/split-lines (str/trim input))]
-    (into #{} (map parse-line lines))))
+  (let [points
+        (->>
+          input
+          str/trim
+          str/split-lines
+          (map (fn [line] (mapv parse-long (str/split line #",")))))
+        distances (compute-distances points)]
+    [points distances]))
 
 (def sample (parse "162,817,812
 57,618,57
@@ -36,43 +58,10 @@
 425,690,689"))
 (def input (parse (slurp "input/day08.txt")))
 
-(defn get-pairs [s]
-  (into #{}
-    (for [a     s
-          b     s
-          :when (not= a b)]
-      #{a b})))
-
-(defn euclidean2 [p1 p2]
-  (->>
-    (map - p1 p2)
-    (map (fn [x] (* x x)))
-    (apply +)))
-
-(euclidean2 [1 2 3] [4 5 7])
-
-(defn compute-distances
-  "Compute all of the pairwise distances between points and store them in a priority map."
-  [points]
-  (let [pairs (get-pairs points)]
-    (reduce (fn [pm pair]
-              (assoc pm pair (apply euclidean2 pair)))
-      (priority-map)
-      pairs)))
-
-;; The actual computation happens as merges in an union find 
-
-(apply uf/union-find sample)
-
-(defn part1 [points connections]
-  (let [distances (compute-distances points)
-        u         (apply uf/union-find points)
-        u         (->>
-                    distances
-                    (take connections)
-                    (map first)
-                    (reduce (fn [uf pair] (apply uf/union uf pair)) u)
-                    )]
+(defn part1 [[points distances] n]
+  (let [u (reduce (partial apply uf/union)
+            (apply uf/union-find points)
+            (take n distances))]
     
     (->>
       points
@@ -85,21 +74,15 @@
 
 (println (part1 input 1000))
 
-(defn part2 [points]
-  (let [distances (compute-distances points)
-        u         (apply uf/union-find points)]
-    (->>
-      distances
-      (map first)
-      (reduce
-        (fn [uf pair]
-          (let [uf' (apply uf/union uf pair)]
-            ;; (println (count uf'))
-            (if (= 1 (count uf'))
-              (reduced (apply * (map first pair)))
-              uf')))
-        u)
-      )))
+(defn part2 [[points distances]]
+  (reduce
+    (fn [uf pair]
+      (let [uf' (apply uf/union uf pair)]
+        (if (= 1 (count uf'))
+          (reduced (apply * (map first pair)))
+          uf')))
+    (apply uf/union-find points)
+    distances))
 
 (part2 sample)
 (println (part2 input))
