@@ -69,32 +69,51 @@
 
 (defn press-joltage [joltages button]
   (let [new-joltages (reduce #(update %1 %2 dec) joltages button)]
-    (if (some #(< % 0) new-joltages)
+    (if (some neg? new-joltages)
       nil
       new-joltages)))
 
-(def find-joltage
-  (memoize
-    (fn [buttons joltages]
-      (if (every? zero? joltages)
-        0
-        (if-let [next-joltages (seq (keep (partial press-joltage joltages) buttons))]
-          (if-let [found (seq (keep (partial find-joltage buttons) next-joltages))]
-            (inc (apply min found))
-            nil)
-          nil
-          )))))
+(defn press-joltages [joltages buttons]
+  (reduce (fn [j b]
+            (or (press-joltage j b)
+              (reduced nil)))
+    joltages
+    buttons))
 
-(defn solve2 [i [lights buttons joltages]]
-  (println "Solving machine " i)
-  (find-joltage buttons joltages))
+(def solve2-new
+  (memoize
+    (fn [buttons joltage]
+      (if (every? zero? joltage) 0
+        (let [mask       (set (for [[i x] (map-indexed vector joltage)
+                                    :when (odd? x)]
+                                i))
+              candidates (filter (fn [x] (= (press x) mask)) (combo/subsets buttons))]
+          ;; (println joltage mask (mapv (fn [x] [x (press-joltages joltage x)]) candidates))
+          (when-let [vals
+                     (seq
+                       (for [buts  candidates
+                             :let  [j (press-joltages joltage buts)]
+                             :when j
+                             :let  [j (mapv #(quot % 2) j)]
+                             :let  [res (solve2-new buttons j)]
+                             :when res
+                             :let  [c (count buts)]]
+                         (+ c (* 2 res))))]
+            (apply min vals)
+            ))))))
+
+(defn solve2 [[l b j]]
+  (println "Evaluating" j)
+  (solve2-new b j))
 
 (defn part2 [machines]
   (->>
     machines
-    (map-indexed solve2)
-    (apply +)))
+    (map solve2)
+    (apply +)
+    ))
 
 (part2 sample)
+;; Extremely slow!
 ;; (println (part2 input))
 
