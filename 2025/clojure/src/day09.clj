@@ -63,44 +63,26 @@ sample
 (def sedg (make-edges sample))
 sedg
 
-;; We need to check whether the whole rectangle we're trying to calculate is within our polygon
-;; In particular, we need to check whether each of the corners lies within it.
-;; Our primitive operation is thus checking whether a point is contained therein
-
-;; Apparently ray tracing should work. So far I've been struggling with using both horizontal and
-;; vertical rays, especially given the fact that all of the points we're actually testing are boundary.
-;; Looking at the problem again, it seems like we can solve this by using a combination of what we've
-;; already been doing, namely to consider both horizontal and vertical edges.
-
-;; In particular - while for a truly internal point it would suffice to look at vertical edges only,
-;; since we're bound to cross it at some point anyway - if our point is on a horizontal edge,
-;; it can happen that we cross two vertical edges like in _TT.
-
-;; The easiest solution to try seems to try an or - check both horizontal and verticals, and check
-;; whether at least one crosses
-
-;; Seems like this still doesn't suffice, in particular breaking on the right-or-topmost elements
-;; The dirtiest+easiest hack seems to be to send out more rays - left and down as well.
-
-;; Given that we're checking all directions, I set all the intervals to open - we'll simply
-;; catch that case elsewhere. Actually, it seems like this is insufficient as well.
-;; Maybe the intervals should actually be half open?
-
-;; This seems to be the answer - in particular, if we have a situation like _T, where a horizontal line
-;; is split into 2 horizontal levels, then at the seam using fully opens will mean missing the point,
-;; and fully closeds to count it twice. 
-
+;; I'm stupid. testing rectangle vertices is insufficient - we can have a cut.
+;; One ray is enough, after that we need to check the intersections of the edges
+;; If any rectangle edge fully intersects an opposite polygon edge, they are OUT
 (defn cross? [[x y] [hv [a b] c]]
   (case hv
     :v (and (< x c) (<= a y) (< y b))
-    :h (and (< y c) (<= a x) (< x b)) 
+    :h (and (< y c) (<= a x) (< x b))
     ))
 
-(defn cross-inv? [[x y] [hv [a b] c]]
+(defn cross-edges? [[hv [a b] c] [hv' [a' b'] c']]
+  (if (= hv hv')
+    false
+    (and (< a c' b) (< a' c b'))))
+
+(cross-edges? [:v [3 5] 2] [:h [1 3] 4])
+
+(defn in-interval? [[x y] [hv [a b] c]]
   (case hv
-    :v (and (> x c) (<= a y) (< y b))
-    :h (and (> y c) (<= a x) (< x b))
-    ))
+    :v (and (= x c) (<= a y b))
+    :h (and (= y c) (<= a x b))))
 
 (cross? [8 4] [:v [1 7] 11])
 (cross? [11 1] [:v [1 7] 11])
@@ -109,30 +91,54 @@ sedg
 (defn in-poly?-dbg [edges point]
   (let [{hs :h vs :v} edges
         hor?          (filter (partial cross? point) hs)
-        ver?          (filter (partial cross? point) vs)
-        hori?         (filter (partial cross-inv? point) hs)
-        veri?         (filter (partial cross-inv? point) vs)
+        ver?          (filter (partial cross? point) hs)
+        int?          (filter (partial in-interval? point) (concat hs vs))
         ]
-    [hor? ver? hori? veri?]))
+    [int? ver? hor?]))
 
 (defn in-poly? [edges point]
   (let [{hs :h vs :v} edges
         hor?          (odd? (count (filter (partial cross? point) hs)))
         ver?          (odd? (count (filter (partial cross? point) vs)))
-        hori?         (odd? (count (filter (partial cross-inv? point) hs)))
-        veri?         (odd? (count (filter (partial cross-inv? point) vs)))
+        int?          (<= 1 (count (filter (partial in-interval? point) (concat hs vs))))
         ]
-    (or hor? ver? hori? veri?)))
+    (or int? hor? ver?)))
 
 (in-poly? sedg [7 7])
 (in-poly?-dbg sedg [7 7])
 
+(in-poly?-dbg sedg [8 4])
+(in-poly?-dbg sedg [5 5])
 
-(map (fn [x] [x (in-poly? sedg x)]) sample)
-sample
+(let [{hs :h vs :v} sedg]
+  (def hedg hs)
+  (def vedg vs))
+
+sedg
+(filter (partial cross-edges? [:h [1 3] 4]) vedg)
 
 (defn rec-in-poly? [edges [[x y] [x' y']]]
-  (every? (partial in-poly? edges) [[x y] [x y'] [x' y] [x' y']]))
+  (let [{hs :h vs :v} edges
+        vertices      [[x y] [x y'] [x' y] [x' y']]
+        v1            [:v (sort [y y']) x]
+        v2            [:v (sort [y y']) x']
+        h1            [:h (sort [x x']) y]
+        h2            [:h (sort [x x']) y']
+        ]
+    (and
+      (every? (partial in-poly? edges) vertices)
+      (empty? (filter (partial cross-edges? v1) hs))
+      (empty? (filter (partial cross-edges? v2) hs))
+      (empty? (filter (partial cross-edges? h1) vs))
+      (empty? (filter (partial cross-edges? h2) vs))
+      
+      )))
+
+(in-poly?-dbg sedg [2 3])
+(in-poly?-dbg sedg [2 5])
+(in-poly?-dbg sedg [9 3])
+(in-poly?-dbg sedg [9 5])
+(rec-in-poly? sedg [[2 3] [9 5]])
 
 (defn part2 [points]
   (let [pairs (get-pairs points)
@@ -147,7 +153,3 @@ sample
 
 (part2 sample)
 (println (part2 input))
-
-;; 3339072412 was too high
-;; With the quadruple ray... i seem to get 4756718172, exactly the same answer as part 1. Not good.
-;; With the half open interval hack: 4599890450... not encouraging given the previous was still too high.
