@@ -82,29 +82,32 @@
 
 (def solve2-new
   (memoize
-    (fn [buttons joltage]
+    (fn [all-subsets joltage]
       (if (every? zero? joltage) 0
         (let [mask       (set (for [[i x] (map-indexed vector joltage)
                                     :when (odd? x)]
                                 i))
-              candidates (filter (fn [x] (= (press x) mask)) (combo/subsets buttons))]
-          ;; (println joltage mask (mapv (fn [x] [x (press-joltages joltage x)]) candidates))
+              candidates (filter #(= (:mask %) mask) all-subsets)]
           (when-let [vals
-                     (seq
-                       (for [buts  candidates
-                             :let  [j (press-joltages joltage buts)]
-                             :when j
-                             :let  [j (mapv #(quot % 2) j)]
-                             :let  [res (solve2-new buttons j)]
-                             :when res
-                             :let  [c (count buts)]]
-                         (+ c (* 2 res))))]
+                     (not-empty
+                       (for [{:keys [buts cost]} candidates
+                             :let                [j (press-joltages joltage buts)]
+                             :when               j
+                             :let                [j (mapv #(quot % 2) j)]
+                             :let                [res (solve2-new all-subsets j)]
+                             :when               res]
+                         
+                         (+ cost (* 2 res))))]
             (apply min vals)
             ))))))
 
-(defn solve2 [[l b j]]
-  (println "Evaluating" j)
-  (solve2-new b j))
+(defn solve2 [[_ buttons joltage]]
+  (let [buts (for [buts (combo/subsets buttons)]
+               {:buts buts
+                :mask (press buts)
+                :cost (count buts)})]
+    ;; (println "Evaluating" joltage)
+    (solve2-new buts joltage)))
 
 (defn part2 [machines]
   (->>
@@ -114,6 +117,5 @@
     ))
 
 (part2 sample)
-;; Extremely slow!
-;; (println (part2 input))
+(time (println (part2 input)))
 
