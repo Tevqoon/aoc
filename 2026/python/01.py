@@ -1,4 +1,5 @@
 from collections import defaultdict
+from math import prod
 
 with open("../inputs/01.txt") as f:
     lines = [int(x) for x in f]
@@ -11,11 +12,8 @@ def solve(nums):
         counts[x] += 1
     pairs = list(counts.items())
     pairs.sort(key=lambda x: x[1], reverse=True)
-    (a, _), (b, _), (c, _), *_ = pairs
-    pairs.sort(key=lambda x: x[1])
-    (d, _), (e, _), (f, _), *_ = pairs
+    nums = [x[0] for x in pairs]
+    return prod(nums[:3]), prod(nums[-3:])
 
-    return a * b * c, d * e * f
-
-if __name__ == "__main__":
-    print(solve(sample))
+print(solve(sample))
+print(solve(lines))
