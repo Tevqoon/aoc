@@ -61,19 +61,19 @@ def square2p(grid, p1, p2):
     dy = y2 - y1
     p3 = x1 + dy, y1 - dx
     p4 = x2 + dy, y2 - dx
-    return tuple(sorted([p1,p2,p3,p4])), {p1, p2, p3, p4} <= grid
+    return {p1, p2, p3, p4} <= grid
 
 print(square2p(sample3[0], (0, 0), (0, 3)))
 
 def solve2(data):
     grid, _ = data
-    squares = set()
+    count = 0
     for p1 in grid:
         for p2 in grid:
-            points, bl = square2p(grid, p1, p2)
-            if p1 < p2 and bl:
-                squares.add(points)
-    return len(squares)
+            bl = square2p(grid, p1, p2)
+            if bl and p1 < p2:
+                count += 1
+    return count // 2 # Each square is still counted twice
 
 print(solve2(sample3))
 print(solve2(biggrid))
