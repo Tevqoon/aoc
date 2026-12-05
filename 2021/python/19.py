@@ -185,10 +185,6 @@ def get_orientations():
 
 orientations = get_orientations()
 
-def test_orientations():
-    for o in orientations:
-        print(mult_mat(o, inverses[o]))
-    
 def get_scanners(lines):
     scanners = []
     scanner = []
