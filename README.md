@@ -8,6 +8,10 @@ YEAR/
   <language>/   solutions, one folder per language used that year
 ```
 
+Files are named by day: solutions `NN.ext` (Lean/Clojure use `Day01.lean` /
+`day01.clj`, since their module names can't start with a digit), inputs
+`input/NN.txt` (extras like `NN-test.txt`), 2020 answers `output/NN-P.out`.
+
 Solutions read their input from `../input/`, so run them from inside the
 language folder (for 2024 and 2025, from the Lean/Clojure project root, which is that folder).
 
