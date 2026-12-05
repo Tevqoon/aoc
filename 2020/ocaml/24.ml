@@ -63,7 +63,7 @@ let main () =
   print_endline "PART 1:";
   print_endline part1;
   print_endline ("Taken: " ^ string_of_float t1_time ^ "s");
-  izpisi_datoteko ("outputs/day_" ^ day ^ "_1.out") part1;
+  izpisi_datoteko ("../output/" ^ day ^ "-1.out") part1;
   
   let p2_start = Sys.time () in
   let part2 = naloga 100 input_data in
@@ -72,7 +72,7 @@ let main () =
   print_endline part2;
   print_endline ("Taken: " ^ string_of_float t2_time ^ "s");
   print_endline ("Total: " ^ string_of_float (t1_time +. t2_time) ^ "s");
-  izpisi_datoteko ("outputs/day_" ^ day ^ "_2.out") part2;
+  izpisi_datoteko ("../output/" ^ day ^ "-2.out") part2;
   ()
 
 

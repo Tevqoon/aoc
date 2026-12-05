@@ -45,7 +45,7 @@ let main () =
   print_endline "PART 1:";
   print_endline part1;
   print_endline ("Taken: " ^ string_of_float t1_time ^ "s");
-  izpisi_datoteko ("outputs/day_" ^ day ^ "_1.out") part1;
+  izpisi_datoteko ("../output/" ^ day ^ "-1.out") part1;
   ()
 
 let _ = main ()
