@@ -9,9 +9,10 @@
 
 (define (split sail)
   (match sail
-    [a #:when (and (number? a) (< 9 a))
-       (list (floor (/ a 2)) (ceiling (/ a 2)))]
-    [a #:when (number? a) a]
+    [a #:when (number? a)
+       (if (< 9 a)
+           (list (floor (/ a 2)) (ceiling (/ a 2)))
+           a)]
     [(list a b) (let ([left-split (split a)])
                   (if (equal? a (split a))
                       (list a (split b))
@@ -28,17 +29,19 @@
     [a #:when (number? a) (k a '(#f #f))]
     [(list a b) #:when (= depth 4) (k 0 (list a b))]
     [(list a b) (let ([left-explode (explode a
-                                             (λ(x f) 
-                                               (cond [(cadr f) (list (list x (add-right (cadr f) b))
-                                                                     (list (car f) #f))]
-                                                     [#t (list (list x b) f)]))
+                                             (λ(x f)
+                                               (if (cadr f)
+                                                   (list (list x (add-right (cadr f) b))
+                                                         (list (car f) #f))
+                                                   (list (list x b) f)))
                                              (+ 1 depth))])
                   (if (equal? (car left-explode) (list a b))
                       (let ([right-explode (explode b
-                                                    (λ(y f) 
-                                                      (cond [(car f) (list (list (add-left (car f) a) y)
-                                                                           (list #f (cadr f)))]
-                                                            [#t (list (list a y) f)]))
+                                                    (λ(y f)
+                                                      (if (car f)
+                                                          (list (list (add-left (car f) a) y)
+                                                                (list #f (cadr f)))
+                                                          (list (list a y) f)))
                                                     (+ 1 depth))])
                         (apply k right-explode))
                       (apply k left-explode)))]))
