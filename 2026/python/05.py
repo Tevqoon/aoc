@@ -5,22 +5,23 @@ with open("../inputs/05.txt") as f:
 
 sample = ["9", "*9", "/2", "1->9", "oct", "bksp"]
 
-def step(i, val):
+def step(i : str, val : int) -> int:
     if i == "bksp":
-        val = val[:-1] or "0"
+        val //= 10
     elif i == "oct":
-        val = str(oct(int(val)))[2:]
+        val = int(str(oct(val))[2:])
     elif i[0] == "*":
-        val = str(int(val) * int(i[1:]))
+        val *= int(i[1:])
     elif i[0] == "/":
-        val = str(int(val) // int(i[1:]))
+        val //= int(i[1:])
     elif "->" in i:
-        val = val.replace(i[0], i[-1])
+        val = int(str(val).replace(i[0], i[-1]))
     else:
-        val = i if val == "0" else val + i
+        val *= 10
+        val += int(i)
     return val
 
-def proc(instrs, val="0"):
+def proc(instrs, val=0):
     instrs = list(instrs)
     for i in instrs:
         val = step(i, val)
@@ -36,15 +37,15 @@ print(solve1(data))
 # Enumerate the graph from 0
 
 def solve2(instrs):
-    table = { (x, i) : proc([i], str(x)) for x in range(10000) for i in instrs }
-    stack = ["0"]
+    table = { (x, i) : proc([i], x) for x in range(10000) for i in instrs }
+    stack = [0]
     seen = set()
     while stack:
         x = stack.pop()
         if not x in seen:
             seen.add(x)
-            stack.extend(v for i in instrs if len(v := table[(int(x), i)]) <= 4)
-    return sum(int(x) for x in seen)
+            stack.extend(v for i in instrs if (v := table[(int(x), i)]) < 1e4 )
+    return sum(seen)
 
 assert solve2(sample) == 35332647
 print(solve2(data))
