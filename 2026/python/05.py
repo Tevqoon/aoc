@@ -1,4 +1,3 @@
-from collections import Counter
 from itertools import product
 
 with open("../inputs/05.txt") as f:
@@ -6,45 +5,29 @@ with open("../inputs/05.txt") as f:
 
 sample = ["9", "*9", "/2", "1->9", "oct", "bksp"]
 
-# Keep value as a string as a rule
-def proc(operations, val="0"):
-    if not operations:
-        return val
-    val1 = val
-    for operation in operations:
-        match operation:
-            case "bksp": # Remove last digit
-                if len(val) == 1:
-                    val = "0"
-                else:
-                    val = val[:-1]
-            case "oct": # Turn value to octal
-                val = str(oct(int(val)))[2:]
-            case x if "*" in x: # Multiply by A
-                A = int(x[1:])
-                val = str(int(val) * A)
-            case x if "/" in x: # Multiply by A
-                A = int(x[1:])
-                val = str(int(val) // A)
-            case x if "->" in x: # Replace digit A with digit B
-                A, B = x.split("->")
-                val = val.replace(A, B)
-            case x: # Append A to displayed value
-                if val == "0":
-                    val = x
-                else:
-                    val = val + x
-    if len(val) > 4:
-        return val1
+def step(i, val):
+    if i == "bksp":
+        val = val[:-1] or "0"
+    elif i == "oct":
+        val = str(oct(int(val)))[2:]
+    elif i[0] == "*":
+        val = str(int(val) * int(i[1:]))
+    elif i[0] == "/":
+        val = str(int(val) // int(i[1:]))
+    elif "->" in i:
+        val = val.replace(i[0], i[-1])
     else:
-        return val
+        val = i if val == "0" else val + i
+    return val
+
+def proc(instrs, val="0"):
+    instrs = list(instrs)
+    for i in instrs:
+        val = step(i, val)
+    return val
 
 def solve1(instrs):
-    c = Counter()
-    for comb in product(instrs, repeat=3):
-        c[proc(comb)] += 1
-    x = sorted(int(x) for x in c)
-    return sum(x)
+    return sum({int(proc(comb)) for comb in product(instrs, repeat=3)})
 
 assert solve1(sample) == 4268
 print(solve1(data))
@@ -60,8 +43,7 @@ def solve2(instrs):
         x = stack.pop()
         if not x in seen:
             seen.add(x)
-            for i in instrs:
-                stack.append(table[(int(x), i)])
+            stack.extend(v for i in instrs if len(v := table[(int(x), i)]) <= 4)
     return sum(int(x) for x in seen)
 
 assert solve2(sample) == 35332647
