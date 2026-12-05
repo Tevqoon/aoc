@@ -99,7 +99,7 @@ count c = length . filter (==c)
                  
 main :: IO ()
 main = do
-  contents <- lines <$> readFile "../inputs/day10.txt"
+  contents <- lines <$> readFile "../input/day10.txt"
   let mat = fromLists contents
   let loop = S.fromList $ findLoop mat
   print $ solver1 mat

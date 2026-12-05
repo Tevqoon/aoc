@@ -1,7 +1,7 @@
 from tqdm import tqdm
 import re
 
-with open("../inputs/15.txt") as f:
+with open("../input/15.txt") as f:
     lines = [[int(x) for x in re.findall(r'-?\d+', line)] for line in f]
 
 sensors = sorted([(abs(x1 - x2) + abs(y1 - y2), x1, y1) for x1, y1, x2, y2 in lines], reverse=1)

@@ -31,7 +31,7 @@ solver tol boards = sum horzs + sum verts
 
 main :: IO ()
 main = do
-  contents <- parse <$> readFile "../inputs/day13.txt"
+  contents <- parse <$> readFile "../input/day13.txt"
   print $ solver 0 contents
   print $ solver 1 contents
   

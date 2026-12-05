@@ -101,7 +101,7 @@ let naloga2 string =
   | Some n -> string_of_int n
 
 let day = "13"
-let input_data = preberi_datoteko ("inputs/day_" ^ day ^ ".in")
+let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in")
 let main () =
   print_endline ("Solving DAY: " ^ day);
   

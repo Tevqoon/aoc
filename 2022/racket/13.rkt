@@ -5,7 +5,7 @@
 (define input (filter-map (compose (λ(x) (if (equal? eof x) #f x))
                                    (curryr call-with-input-string read)
                                    (curryr string-replace "," " "))
-                          (file->lines "../inputs/13.txt")))
+                          (file->lines "../input/13.txt")))
 
 
 (define (check? a b)

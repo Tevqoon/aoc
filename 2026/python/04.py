@@ -1,4 +1,4 @@
-with open("../inputs/04.txt") as f:
+with open("../input/04.txt") as f:
     lines = [line.strip() for line in f]
     big = "".join(lines)
 

@@ -70,7 +70,7 @@ solver2 b = maximum $ map (solver1 b) edge
 
 main :: IO ()
 main = do
-  contents <- (A.fromLists . lines) <$> readFile "../inputs/day16.txt"
+  contents <- (A.fromLists . lines) <$> readFile "../input/day16.txt"
   print $ solver1 contents ((1, 1), E)
   print $ solver2 contents
 

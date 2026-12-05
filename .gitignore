@@ -9,12 +9,4 @@ compiled/
 .cpcache/
 
 # Puzzle inputs (not redistributable)
-/2020/ocaml/inputs/
-/2020/ocaml/*/*.in
-/2021/racket/*.in
-/2021/racket/*.txt
-/2022/racket-python/inputs/
-/2023/haskell/inputs/
-/2024/lean/input/
-/2025/clojure/input/
-/2026/python/inputs/
+/*/input/

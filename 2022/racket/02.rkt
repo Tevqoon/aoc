@@ -26,7 +26,7 @@
                            (- (char->integer (string-ref x 2))
                               64
                               23)))
-                   (file->lines "../inputs/2.txt")))
+                   (file->lines "../input/2.txt")))
 
 (writeln (apply + (map play
                        input)))

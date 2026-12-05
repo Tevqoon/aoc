@@ -5,7 +5,7 @@
 (define input (map (λ(l) (match (string-split l " ")
                            [(list x) (list x)]
                            [(list x n) (list x (string->number n))]))
-                   (file->lines "../inputs/10.txt")))
+                   (file->lines "../input/10.txt")))
 
 (define (step instrs (reg 1) (bookmarks null) (stepnum 1))
   (match instrs

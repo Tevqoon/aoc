@@ -38,7 +38,7 @@ fff: ggg hhh
 ggg: out
 hhh: out
 "))
-(def input (parse (slurp "input/day11.txt")))
+(def input (parse (slurp "../input/day11.txt")))
 
 (def count-paths
   (memoize

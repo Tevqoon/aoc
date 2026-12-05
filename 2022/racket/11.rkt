@@ -70,7 +70,7 @@
     )
   )
 
-(define input (transpose (map process (gather (file->lines "../inputs/11.txt") ""))))
+(define input (transpose (map process (gather (file->lines "../input/11.txt") ""))))
 
 (apply * (take (sort (stepper (car input) (cadr input) (caddr input) 20) >=) 2))
 ;; Takes some time, would be faster without all the list copying in a non-racket language

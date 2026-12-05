@@ -1,7 +1,7 @@
 from functools import reduce
 from itertools import product
 
-with open("../inputs/05.txt") as f:
+with open("../input/05.txt") as f:
     data = f.read().strip().replace("[", "").replace("]", "").split(" ")
 
 sample = ["9", "*9", "/2", "1->9", "oct", "bksp"]

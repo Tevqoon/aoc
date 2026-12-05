@@ -1,6 +1,6 @@
 import re
 
-with open("../inputs/22.txt") as f:
+with open("../input/22.txt") as f:
     lines = [line.rstrip() for line in f]
 
 mapa = dict()

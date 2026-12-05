@@ -1,16 +1,25 @@
 # Advent of Code
 
-All my Advent of Code solutions in one repo, organized as `YEAR/LANGUAGE/`.
+All my Advent of Code solutions in one repo. Each year looks like:
 
-| Year | Directory | Language(s) | Previously |
-|------|-----------|-------------|------------|
-| 2020 | [`2020/ocaml`](2020/ocaml) | OCaml | [Tevqoon/Advent-of-code](https://github.com/Tevqoon/Advent-of-code) |
-| 2021 | [`2021/racket`](2021/racket) | Racket (a little Python/Haskell) | [Tevqoon/RacketOfCode](https://github.com/Tevqoon/RacketOfCode) |
-| 2022 | [`2022/racket-python`](2022/racket-python) | Racket, Python | [Tevqoon/aoc-22](https://github.com/Tevqoon/aoc-22) |
-| 2023 | [`2023/haskell`](2023/haskell) | Haskell | [Tevqoon/Koledar-2023-kode-adventa](https://github.com/Tevqoon/Koledar-2023-kode-adventa) |
-| 2024 | [`2024/lean`](2024/lean) | Lean 4 | [Tevqoon/AoC-2024---Lean](https://github.com/Tevqoon/AoC-2024---Lean) |
-| 2025 | [`2025/clojure`](2025/clojure) | Clojure | local only |
-| 2026 | [`2026/python`](2026/python) | Python (some Haskell) | local only |
+```
+YEAR/
+  input/        puzzle inputs (gitignored; download your own)
+  <language>/   solutions, one folder per language used that year
+```
 
-Full commit history of each original repo is preserved under its directory
-(`git log -- 2023/haskell`).
+Solutions read their input from `../input/`, so run them from inside the
+language folder (for 2024 and 2025, from the Lean/Clojure project root, which is that folder).
+
+| Year | Languages | Previously |
+|------|-----------|------------|
+| 2020 | [OCaml](2020/ocaml) (answers in [`output/`](2020/output)) | [Tevqoon/Advent-of-code](https://github.com/Tevqoon/Advent-of-code) |
+| 2021 | [Racket](2021/racket), [Python](2021/python), [Haskell](2021/haskell) | [Tevqoon/RacketOfCode](https://github.com/Tevqoon/RacketOfCode) |
+| 2022 | [Racket](2022/racket), [Python](2022/python), [Haskell](2022/haskell) | [Tevqoon/aoc-22](https://github.com/Tevqoon/aoc-22) |
+| 2023 | [Haskell](2023/haskell) | [Tevqoon/Koledar-2023-kode-adventa](https://github.com/Tevqoon/Koledar-2023-kode-adventa) |
+| 2024 | [Lean 4](2024/lean) | [Tevqoon/AoC-2024---Lean](https://github.com/Tevqoon/AoC-2024---Lean) |
+| 2025 | [Clojure](2025/clojure) | local only |
+| 2026 | [Python](2026/python), [Haskell](2026/haskell) | local only |
+
+The full commit history of each original repo is preserved, rewritten onto
+these paths (`git log -- 2023/`).

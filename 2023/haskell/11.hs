@@ -41,7 +41,7 @@ solver by = sum . map (uncurry manhattan) . pairs . expand by
 
 main :: IO ()
 main = do
-  contents <- lines <$> readFile "../inputs/day11.txt"
+  contents <- lines <$> readFile "../input/day11.txt"
   print $ solver 1 contents
   print $ solver (1000000 - 1) contents
 

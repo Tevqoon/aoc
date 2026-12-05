@@ -21,7 +21,7 @@
       ]
   [things lines]))
 
-(def input (parse (slurp "input/day12.txt")))
+(def input (parse (slurp "../input/day12.txt")))
 input
 
 (defn check-line [things [area reqs]]

@@ -1,4 +1,4 @@
-with open("../inputs/18.txt") as f:
+with open("../input/18.txt") as f:
     lines = {tuple(map(lambda x : int(x), line.split(","))) for line in f}
 
 maxx, maxy, maxz = [max(lines, key=lambda x: x[i])[i] for i in range(3)]

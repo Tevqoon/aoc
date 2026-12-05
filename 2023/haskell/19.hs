@@ -151,8 +151,8 @@ solver2 ws = go [(Address "in", PartRange (1,4000) (1,4000) (1,4000) (1,4000))] 
 
 main :: IO ()
 main = do
-  -- (workflows, parts) <- parse <$> readFile "../inputs/test19.txt"
-  (workflows, parts) <- parse <$> readFile "../inputs/day19.txt"
+  -- (workflows, parts) <- parse <$> readFile "../input/test19.txt"
+  (workflows, parts) <- parse <$> readFile "../input/day19.txt"
   print $ solver1 workflows parts
   print $ solver2 workflows
 

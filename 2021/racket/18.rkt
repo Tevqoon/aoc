@@ -5,7 +5,7 @@
 
 (define input (map (compose (curryr call-with-input-string read)
                             (curryr string-replace "," " "))
-                   (file->lines "day_18.in")))
+                   (file->lines "../input/day_18.in")))
 
 (define (split sail)
   (match sail

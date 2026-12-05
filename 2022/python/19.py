@@ -18,7 +18,7 @@ def process(line):
     geode = get_ingrs(lst[4])
     return {"ore" : ore, "clay" : clay, "obsidian" : obsidian, "geode" : geode}
 
-with open("../inputs/19.txt") as f:
+with open("../input/19.txt") as f:
     lines = [process(line.rstrip()) for line in f]
 
 sample = [process(line) for line in [

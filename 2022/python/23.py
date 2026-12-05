@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-with open("../inputs/23.txt") as f:
+with open("../input/23.txt") as f:
     lines = {(x, y) for x, line in enumerate(f) for y, point in enumerate(line.rstrip()) if point == "#"}
 
 # N = (-1, 0), S = (1, 0), E = (0, 1), W = (0, -1)

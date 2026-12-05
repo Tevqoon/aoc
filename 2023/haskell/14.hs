@@ -44,6 +44,6 @@ solver2 n b = getLoad $ boards !! cycled
         
 main :: IO ()
 main = do
-  contents <- (lines) <$> readFile "../inputs/day14.txt"
+  contents <- (lines) <$> readFile "../input/day14.txt"
   print $ solver1 contents
   print $ solver2 1000000000 contents

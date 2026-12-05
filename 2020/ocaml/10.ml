@@ -50,7 +50,7 @@ let naloga2 formatted =
   paths.(head) |> Z.to_string
 
 let day = "10"
-let input_data = preberi_datoteko ("inputs/day_" ^ day ^ ".in") |> format
+let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in") |> format
 let main () =
   print_endline ("Solving DAY: " ^ day);
   

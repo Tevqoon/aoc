@@ -1,6 +1,6 @@
 from math import copysign
 
-with open("../inputs/14.txt") as f:
+with open("../input/14.txt") as f:
     lines = [[tuple(map(int,pair.split(","))) for pair in line.rstrip().split(" -> ")] for line in f]
     
 sand = set()

@@ -31,7 +31,7 @@ print(solve1("roygbv"))
 print(solve1("vbgyor"))
 print(solve1("vvvvvv"))
 
-with open("../inputs/02.txt") as f:
+with open("../input/02.txt") as f:
     data = f.read().strip()
 
 print(solve1(data))

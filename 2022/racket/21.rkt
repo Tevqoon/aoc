@@ -7,7 +7,7 @@
                               [(list name mon1 op mon2)
                                (cons name (list (eval (call-with-input-string op read))
                                                 mon1 mon2))]))
-                   (file->lines "../inputs/21.txt")))
+                   (file->lines "../input/21.txt")))
 
 (define (op-1 op)
   ((λ(x) (if x (cdr x) op)) (assoc op `((,+ . ,-) (,- . ,+) (,* . ,/) (,/ . ,*)))))

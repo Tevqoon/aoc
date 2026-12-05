@@ -6,7 +6,7 @@ def process(line):
     words = line.replace(";", "").replace(",", "").replace("=", " ").split(" ")
     return words[1], int(words[5]), tuple(words[10:])
 
-with open("../inputs/16.txt") as f:
+with open("../input/16.txt") as f:
     lines = [process(line.rstrip()) for line in f]
 
 graph = dict()

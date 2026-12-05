@@ -21,14 +21,14 @@ solver2 elves = sum $ take 3 $ sortBy (flip compare) (map sum elves)
   
 main :: IO ()
 main = do
-  contents <- readFile "../inputs/1.txt"
+  contents <- readFile "../input/1.txt"
   let parsed = parseLines $ lines contents
   print (solver1 parsed)
   print (solver2 parsed)
 
 -- main :: IO ()
 -- main =
---   readFile "../inputs/1.txt" >>= \contents ->
+--   readFile "../input/1.txt" >>= \contents ->
 --     let parsed = parseInput $ lines contents
 --     in print (solver1 parsed)
 --     >> print (solver2 parsed)

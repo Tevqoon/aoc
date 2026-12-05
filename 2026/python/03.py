@@ -4,7 +4,7 @@ def points(lines):
     return { (i, j) for i, line in enumerate(lines) for j, y in enumerate(line) if y == "#" }, (mx, my)
 
 
-with open("../inputs/03.txt") as f:
+with open("../input/03.txt") as f:
     biggrid = points(f.readlines())
 
 sample1raw = """#.#.#

@@ -56,7 +56,7 @@ readFileLines = fmap lines . readFile
 
 main :: IO ()
 main = do
-  contents <- readFileLines "../inputs/day2.txt"
+  contents <- readFileLines "../input/day2.txt"
   let games = map lineToGame contents
   -- print games
   print $ solver1 games

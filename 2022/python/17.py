@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-with open("../inputs/17.txt") as f:
+with open("../input/17.txt") as f:
     instr = [list(line) for line in f][0]
 
 

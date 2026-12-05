@@ -24,7 +24,7 @@
 .@@@@@@@@.
 @.@.@@@.@."))
 
-(def input (->> "input/day04.txt" slurp parse))
+(def input (->> "../input/day04.txt" slurp parse))
 
 (def neighbors
   (for [x     [-1 0 1]

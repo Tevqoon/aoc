@@ -23,7 +23,7 @@ solver2 = sum . map extrapolate
 
 main :: IO ()
 main = do
-  contents <- lines <$> readFile "../inputs/day9.txt"
+  contents <- lines <$> readFile "../input/day9.txt"
   let lists = map (map read . words) contents :: [[Int]]
   print $ solver1 lists
   print $ solver2 lists

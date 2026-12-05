@@ -79,7 +79,7 @@ solver2 stepmap bound start steps = a + b - c + d
 
 main :: IO ()
 main = do
-  ((b, _), start, stepmap) <- (parse . lines) <$> readFile "../inputs/day21.txt"
+  ((b, _), start, stepmap) <- (parse . lines) <$> readFile "../input/day21.txt"
   print $ solver1 stepmap start 64
   print $ solver2 stepmap b start 26501365
 

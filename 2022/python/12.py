@@ -1,7 +1,7 @@
 from math import floor
 import heapq
 
-with open("../inputs/12.txt") as f:
+with open("../input/12.txt") as f:
     lines = [[ord(char) - ord("a") + 1 for char in list(line.rstrip())] for line in f]
 
 sx,sy = (0,0)

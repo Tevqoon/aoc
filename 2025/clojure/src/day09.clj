@@ -18,7 +18,7 @@
 2,5
 2,3
 7,3"))
-(def input (parse (slurp "input/day09.txt")))
+(def input (parse (slurp "../input/day09.txt")))
 
 sample
 

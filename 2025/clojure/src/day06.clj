@@ -19,7 +19,7 @@
  45 64  387 23 
   6 98  215 314
 *   +   *   +  ")
-(def input (slurp "input/day06.txt"))
+(def input (slurp "../input/day06.txt"))
 
 (defn part1 [input]
   (let [[nums ops] (parse1 input)]

@@ -22,7 +22,7 @@
                           (sizeof x dirs)))
                 (cdr (assoc dir dirs)))))
 
-(define input (walker (file->lines "../inputs/7.txt")))
+(define input (walker (file->lines "../input/7.txt")))
 (define dir-sizes (map (curryr sizeof input) (map car input)))
 
 (displayln (apply + (filter (curry >= 100000) dir-sizes)))

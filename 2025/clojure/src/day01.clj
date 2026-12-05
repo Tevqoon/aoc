@@ -25,7 +25,7 @@ L82")
     (map parseline)))
 
 (def inputlines
-  (parse-lines (slurp "input/day01.txt")))
+  (parse-lines (slurp "../input/day01.txt")))
 
 (def samplelines
   (parse-lines sample))

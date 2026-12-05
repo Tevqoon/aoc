@@ -87,7 +87,7 @@ solver2 board = fst <$> search
     
 main :: IO ()
 main = do
-  contents <- (parse . lines) <$> readFile "../inputs/day17.txt"
+  contents <- (parse . lines) <$> readFile "../input/day17.txt"
   print $ solver1 contents
   print $ solver2 contents
 

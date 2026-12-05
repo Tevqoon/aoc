@@ -9,7 +9,7 @@
                                    ["L" '(-1 0)]
                                    ["R" '(1  0)])
                                  (string->number (cadr l)))))
-                   (file->lines "../inputs/9.txt")))
+                   (file->lines "../input/9.txt")))
 
 (define (touching? p1 p2)
   (and (<= (abs (- (car  p1) (car  p2))) 1)

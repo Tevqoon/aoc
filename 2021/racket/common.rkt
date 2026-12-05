@@ -13,7 +13,7 @@
 (define (open-day n [lines? #f])
   "Opens the n-th day's input file as a list.
    If it doesn't exist, pull it with the aoc package."
-  (let [(day-filename (format "day_~a.in" n))]
+  (let [(day-filename (format "../input/day_~a.in" n))]
     (unless (file-exists? day-filename)
       (system (format "raco aoc -d ~a > ~a" n day-filename)))
     (if lines?

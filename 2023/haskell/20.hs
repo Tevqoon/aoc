@@ -176,9 +176,9 @@ solver2 modules = product $ map fst $ indices
 
 main :: IO ()
 main = do
-  -- modules <- parseInput <$> readFile "../inputs/test20.txt"
-  -- modules <- parseInput <$> readFile "../inputs/test220.txt"
-  modules <- parseInput <$> readFile "../inputs/day20.txt"
+  -- modules <- parseInput <$> readFile "../input/test20.txt"
+  -- modules <- parseInput <$> readFile "../input/test220.txt"
+  modules <- parseInput <$> readFile "../input/day20.txt"
   -- print $ solver1 1000 modules
   -- print $ solver2 modules
   print $ solver2 modules
