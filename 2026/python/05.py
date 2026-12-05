@@ -27,19 +27,13 @@ def solve1(instrs):
 assert solve1(sample) == 4268
 print(solve1(data))
 
-# First construct a graph of each number x each operation -> next number
-# Enumerate the graph from 0
-
 def solve2(instrs, mx=int(1e4)):
-    table = { (x, i) : v for x in range(mx) for i in instrs
-              if (v := step(x, i)) < mx }
     stack, seen = [0], set()
     while stack:
-        x = stack.pop()
-        if not x in seen:
-            seen.add(x)
-            stack.extend(v for i in instrs
-                         if (v := table.get((x, i))))
+        v1 = stack.pop()
+        if not v1 in seen:
+            seen.add(v1)
+            stack.extend(v2 for i in instrs if (v2 := step(v1, i)) < mx)
     return sum(seen)
 
 assert solve2(sample) == 35332647
