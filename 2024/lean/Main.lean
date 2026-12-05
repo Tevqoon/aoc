@@ -3,6 +3,7 @@ import Aoc2024Lean.Day02
 import Aoc2024Lean.Day03
 import Aoc2024Lean.Day04
 import Aoc2024Lean.Day05
+import Aoc2024Lean.Day06
 
 def printUsage : IO UInt32 := do
   IO.println "Usage: aoc-2024-lean [day_number]"
@@ -21,6 +22,8 @@ def runDay (day : Nat) : IO UInt32 := do
   | 4 => do Day04.run
             pure 0
   | 5 => do Day05.run
+            pure 0
+  | 6 => do Day06.run
             pure 0
   | _ => do IO.println "Invalid day number!"
             pure 1
