@@ -56,7 +56,7 @@
 862,61,35
 984,92,344
 425,690,689"))
-(def input (parse (slurp "../input/day08.txt")))
+(def input (parse (slurp "../input/08.txt")))
 
 (defn part1 [[points distances] n]
   (let [u (reduce (partial apply uf/union)

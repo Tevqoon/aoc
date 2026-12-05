@@ -60,8 +60,8 @@ let naloga2 string =
   filter (fun x -> (not (mem x ids)) && (mem (x + 1) ids) && (mem (x - 1) ids)) make_possibilities
   |> hd |> string_of_int
 
-let day = "5"
-let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in")
+let day = "05"
+let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt")
 
 let main () =
   print_endline ("Solving DAY: " ^ day);

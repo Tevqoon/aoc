@@ -57,7 +57,7 @@ solver2 = mSum . M.mapWithKey power . foldl' (flip apply) M.empty
 
 main :: IO ()
 main = do
-  contents <- readFile "../input/day15.txt"
+  contents <- readFile "../input/15.txt"
   let parsed = parse contents
   print $ solver1 parsed
   print $ solver2 parsed

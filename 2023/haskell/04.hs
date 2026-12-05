@@ -51,7 +51,7 @@ readFileLines = fmap lines . readFile
 
 main :: IO ()
 main = do
-  contents <- readFileLines "../input/day4.txt"
+  contents <- readFileLines "../input/04.txt"
   let tickets = map (matching . lineToTicket) contents
   print $ solver1 tickets
   print $ solver2 tickets

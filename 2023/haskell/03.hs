@@ -85,7 +85,7 @@ readFileLines = fmap lines . readFile
 
 main :: IO ()
 main = do
-  contents <- readFileLines "../input/day3.txt"
+  contents <- readFileLines "../input/03.txt"
   let mat = fromLists contents
   print $ solve1 mat
   print $ solve2 mat

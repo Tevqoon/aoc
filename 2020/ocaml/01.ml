@@ -34,9 +34,9 @@ let naloga2 string =
   in r nums nums nums
 
 let main () =
-  let day = "1" in
+  let day = "01" in
   print_endline ("Solving DAY: " ^ day);
-  let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in") in
+  let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt") in
   let p1_start = Sys.time () in
   let part1 = naloga1 input_data in
   let t1_time = Sys.time () -. p1_start in

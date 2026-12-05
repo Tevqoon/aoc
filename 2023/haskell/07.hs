@@ -94,8 +94,8 @@ solver2 = sum . zipWith jwinnings [1..] . sort
 
 main :: IO ()
 main = do
-  hands <- lines <$> readFile "../input/day7.txt"
-  -- hands <- lines <$> readFile "../input/ex7.txt"
+  hands <- lines <$> readFile "../input/07.txt"
+  -- hands <- lines <$> readFile "../input/07-example.txt"
   let parsed = map parseLine hands
   let jparsed = map parseJLine hands
   print $ solver1 parsed

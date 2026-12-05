@@ -39,7 +39,7 @@ solver2 = foldMap . steps
     
 main :: IO ()
 main = do
-  navi@(_, graph) <- parse <$> readFile "../input/day8.txt"
+  navi@(_, graph) <- parse <$> readFile "../input/08.txt"
   print $ solver1 navi
   let starting = (filter (isC 'A') $ M.keys graph)
   print $ solver2 navi starting

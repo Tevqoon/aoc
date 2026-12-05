@@ -76,8 +76,8 @@ solver seedRanges = minimum . map fst . totalDestination seedRanges
 
 main :: IO ()
 main = do
-  -- contents <- readFile "../input/ex5.txt"
-  contents <- readFile "../input/day5.txt"
+  -- contents <- readFile "../input/05-example.txt"
+  contents <- readFile "../input/05.txt"
   let (seeds, maps) = processLines contents
   let seedRanges = seedsToRange seeds
   print $ solver (map (\x -> (x, x)) seeds) maps

@@ -58,7 +58,7 @@ solver2 stabilized = sum $ map (fst . stabilize) ways
                      
 main :: IO ()
 main = do
-  contents <- (parse . lines) <$> readFile "../input/day22.txt"
+  contents <- (parse . lines) <$> readFile "../input/22.txt"
   let (_, stabilized) = stabilize contents
   print $ solver1 stabilized
   print $ solver2 stabilized

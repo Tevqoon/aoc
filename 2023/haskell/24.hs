@@ -46,7 +46,7 @@ solver1 bounds = length . mapMaybe (uncurry $ intersect2 bounds) . pairs
 
 main :: IO ()
 main = do
-  contents <- (map parse . lines) <$> readFile "../input/day24.txt"
+  contents <- (map parse . lines) <$> readFile "../input/24.txt"
 
   print $ solver1 (200000000000000, 400000000000000) contents
 

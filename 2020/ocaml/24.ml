@@ -52,7 +52,7 @@ let naloga stepn formatted =
   app_n stepn step tiles |> PS.cardinal |> string_of_int
 
 let day = "24"
-let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in") |> format
+let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt") |> format
 let main () =
   print_endline ("Solving DAY: " ^ day);
   

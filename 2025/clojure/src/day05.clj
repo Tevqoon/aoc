@@ -24,7 +24,7 @@
 17
 32"))
 
-(def input (parse (slurp "../input/day05.txt")))
+(def input (parse (slurp "../input/05.txt")))
 
 (defn in-any-interval? [intervals x]
   (some (fn [[a b]] (<= a x b)) intervals))

@@ -9,7 +9,7 @@
 
 (define input (map (compose (curry map (compose charint->priority char->integer))
                             string->list)
-                   (file->lines "../input/3.txt")))
+                   (file->lines "../input/03.txt")))
 
 (writeln (apply + (map (compose car
                                 (curry apply set-intersect)

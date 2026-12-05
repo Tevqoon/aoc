@@ -51,8 +51,8 @@ let naloga2 string =
       | (false, _) -> loop (i + 1)
   in loop 0 |> string_of_int
 
-let day = "8"
-let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in")
+let day = "08"
+let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt")
 let main () =
   print_endline ("Solving DAY: " ^ day);
   

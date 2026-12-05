@@ -17,7 +17,7 @@ lineNum = read . foldr (++) "" . tail . words
 
 main :: IO ()
 main = do
-  [rawtimes, rawdistances] <- lines <$> readFile "../input/day6.txt"
+  [rawtimes, rawdistances] <- lines <$> readFile "../input/06.txt"
   let (times, distances) = (lineNums rawtimes, lineNums rawdistances)
   let (time, distance) = (lineNum rawtimes, lineNum rawdistances)
   print $ product $ zipWith goodStrategies times distances

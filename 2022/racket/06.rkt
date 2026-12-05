@@ -2,7 +2,7 @@
 
 (require "common.rkt")
 
-(define input (string->list (file->string "../input/6.txt")))
+(define input (string->list (file->string "../input/06.txt")))
 
 (define (check lst len)
   (+ len (index-where (apply mapcar list (map (curry drop lst)

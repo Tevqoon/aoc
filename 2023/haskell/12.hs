@@ -60,7 +60,7 @@ solver2 =  sum . map (finder . unfoldRecord)
 
 main :: IO ()
 main = do
-  contents <- lines <$> readFile "../input/day12.txt"
+  contents <- lines <$> readFile "../input/12.txt"
   let parsed = map parse contents
   print $ solver1 parsed
   print $ solver2 parsed

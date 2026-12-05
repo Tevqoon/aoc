@@ -86,8 +86,8 @@ let naloga2 string =
     fold_left (+) 0 (map (fun (x, y) -> y + y * r(assoc x all_bags)) (bags_of bg))
   in r bag |> string_of_int
 
-let day = "7"
-let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in")
+let day = "07"
+let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt")
 let main () =
   print_endline ("Solving DAY: " ^ day);
   

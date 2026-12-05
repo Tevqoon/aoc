@@ -33,7 +33,7 @@ let naloga2 formatted =
   formatted |> looper' 30_000_000 |> string_of_int
 
 let day = "15"
-let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in") |> format
+let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt") |> format
 let main () =
   print_endline ("Solving DAY: " ^ day);
   

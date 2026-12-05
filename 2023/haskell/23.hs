@@ -122,7 +122,7 @@ solver2 (s, e, m) = solver1 (s, e, m')
 
 main :: IO ()
 main = do
-  contents <- (parse . lines) <$> readFile "../input/day23.txt"
+  contents <- (parse . lines) <$> readFile "../input/23.txt"
   print $ solver1 contents
   print $ length $ getJunctions contents
   print $ solver2 contents

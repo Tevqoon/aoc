@@ -24,7 +24,7 @@ solver = sum . map (\x -> read [head x, last x])
 
 main :: IO ()
 main = do
-  contents <- readFile "../input/day1.txt"
+  contents <- readFile "../input/01.txt"
   let nums = lines contents
   print $ solver $ map lineNums nums
   print $ solver $ map (lineNums . replaceAlphas) nums

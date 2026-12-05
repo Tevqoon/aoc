@@ -5,7 +5,7 @@
 (define input (map (compose (curry map (compose (curry map string->number)
                                                 (curryr string-split "-")))
                             (curryr string-split ","))
-                   (file->lines "../input/4.txt")))
+                   (file->lines "../input/04.txt")))
 
 (define (contained? line)
   (match line

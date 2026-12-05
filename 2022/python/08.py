@@ -1,4 +1,4 @@
-with open("../input/8.txt") as f:
+with open("../input/08.txt") as f:
     lines = [list(map(int, list(line.rstrip()))) for line in f]
 
 test = [

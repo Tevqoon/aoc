@@ -22,7 +22,7 @@
 ...............
 .^.^.^.^.^...^.
 ..............."))
-(def input (parse (slurp "../input/day07.txt")))
+(def input (parse (slurp "../input/07.txt")))
 
 (defn step-point [grid [x y]]
   (if (= \^ (get-in grid [x y]))

@@ -57,8 +57,8 @@ let naloga2 string =
   |> fold_left (+) 0
   |> string_of_int
 
-let day = "6"
-let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in")
+let day = "06"
+let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt")
 let main () =
   print_endline ("Solving DAY: " ^ day);
   

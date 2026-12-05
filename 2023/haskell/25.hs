@@ -67,7 +67,7 @@ solver1 g = find (\x -> (==2) $ length $ x) withoutTriples
 
 main :: IO ()
 main = do
-  contents <- (parse . lines) <$> readFile "../input/day23.txt"
+  contents <- (parse . lines) <$> readFile "../input/23.txt"
 
   print 0
 

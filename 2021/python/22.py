@@ -1,4 +1,4 @@
-with open("../input/day22.txt", "r") as f:
+with open("../input/22.txt", "r") as f:
     contents = f.readlines()
 
 def parse(line):

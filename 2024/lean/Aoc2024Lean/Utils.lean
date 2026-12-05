@@ -11,7 +11,7 @@ def readInput (i : Nat) : IO String := do
   let dayStr := if i < 10
                 then s!"0{i}"
                 else s!"{i}"
-  IO.FS.readFile s!"../input/day{dayStr}.txt"
+  IO.FS.readFile s!"../input/{dayStr}.txt"
 
 /-- Parse a string into a list of lines -/
 def lines (s : String) : List String :=

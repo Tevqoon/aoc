@@ -1,4 +1,4 @@
-with open("../input/day_19.txt", "r") as f:
+with open("../input/19.txt", "r") as f:
     contents = f.readlines()
 
 # print(contents)

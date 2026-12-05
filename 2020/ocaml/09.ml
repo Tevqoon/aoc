@@ -72,8 +72,8 @@ let naloga2 string nal1 =
     | x, _ -> x
   in loop whole_list |> string_of_int
 
-let day = "9"
-let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in")
+let day = "09"
+let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt")
 let main () =
   print_endline ("Solving DAY: " ^ day);
   

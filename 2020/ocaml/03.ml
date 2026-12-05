@@ -62,9 +62,9 @@ let naloga2 string =
   |> string_of_int
 
 let main () =
-  let day = "3" in
+  let day = "03" in
   print_endline ("Solving DAY: " ^ day);
-    let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in") in
+    let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt") in
   
   let p1_start = Sys.time () in
   let part1 = naloga1 input_data in

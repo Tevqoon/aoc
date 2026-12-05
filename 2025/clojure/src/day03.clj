@@ -16,7 +16,7 @@
 234234234234278
 818181911112111"))
 
-(def input (->> "../input/day03.txt" slurp str/trim parse))
+(def input (->> "../input/03.txt" slurp str/trim parse))
 
 (defn dcat
   "Concatenate a list of digits into a number."

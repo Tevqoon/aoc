@@ -3,7 +3,7 @@
 
 (define input (sort (map (curry apply +)
                          (gather (map string->number
-                                      (file->lines "../input/1.txt"))))
+                                      (file->lines "../input/01.txt"))))
                     >))
 
 (writeln (car input))

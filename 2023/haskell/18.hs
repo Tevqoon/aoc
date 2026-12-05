@@ -87,7 +87,7 @@ solver instructions = boundary + pickInside area boundary
 
 main :: IO ()
 main = do
-  contents <- lines <$> readFile "../input/day18.txt"
+  contents <- lines <$> readFile "../input/18.txt"
   print $ solver $ parse  contents
   print $ solver $ parse' contents
   

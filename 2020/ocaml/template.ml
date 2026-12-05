@@ -22,7 +22,7 @@ let naloga1 string = ""
 let naloga2 string = ""
 
 let day = "INSERT_DAY_HERE"
-let input_data = preberi_datoteko ("../input/day_" ^ day ^ ".in")
+let input_data = preberi_datoteko ("../input/" ^ day ^ ".txt")
 let main () =
   print_endline ("Solving DAY: " ^ day);
   
