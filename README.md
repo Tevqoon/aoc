@@ -1,4 +1,4 @@
-# -*- visual-fill-column-mode: nil -*-
+% -*- visual-fill-column-mode: nil -*-
 # Advent of Code
 
 | Year | Languages                                                             | Previously                                                                                |
