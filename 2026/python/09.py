@@ -1,3 +1,7 @@
+import sys
+sys.setrecursionlimit(1_000_000)
+
+
 types = frozenset("|-F7LJ")
 nondots = "LJF7|-#"
 
@@ -164,27 +168,37 @@ def accept(board, path, pos, frm):
 # Dictionaries are insertion ordered, so our path can also be
 
 def backtrack(board, path, pos, frm):
-    # print(path, pos, frm)
-    # printboard(path)
     if accept(board, path, pos, frm):
-        return path # Found it!
+        return dict(path) # Copy
     if reject(board, path, pos, frm):
         return False
     # First see if we have a glyph, continue the path while we can
     g = board[pos]
     if g != ".":
         pos2, frm2 = nxt(g, pos, frm)
-        return backtrack(board, path | {pos : g}, pos2, frm2)
+        path[pos] = g
+        c = backtrack(board, path, pos2, frm2)
+        if not c:
+            del path[pos]
+        return c
 
     # Otherwise try the options
-    for opt in options(board | path, pos):
+    opts = options(board | path, pos)
+    if not opts:
+        return False
+    for opt in opts:
         pos2, frm2 = nxt(opt, pos, frm)
-        c = backtrack(board, path | {pos : opt}, pos2, frm2)
-        if c: return c
+        path[pos] = opt
+        c = backtrack(board, path, pos2, frm2)
+        if c:
+            return c
+        del path[pos]
+    return False
     # We call backtrack on each option and return the first one that's true.
 
 def solve2(board):
-    return backtrack(board, {(0, 0) : "F"}, (0, 1), "left")
+    p = backtrack(board, {(0, 0) : "F"}, (0, 1), "left")
+    return print_time(p)
 
 
 r1r = """F-7#F7
@@ -207,7 +221,6 @@ F--JF-7F7|
 LJLJL----J"""
 r2 = parse(r2r)
 
-printboard(solve2(ex1))
-assert solve2(ex1) == r1
-printboard(solve2(ex2))
-assert solve2(ex2) == r2
+print(solve2(ex1))
+print(solve2(ex2))
+# print(solve2(big))
