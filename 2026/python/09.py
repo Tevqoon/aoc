@@ -1,6 +1,7 @@
 import sys
-sys.setrecursionlimit(1_000_000)
+from collections import ChainMap
 
+sys.setrecursionlimit(10_000)
 
 types = frozenset("|-F7LJ")
 nondots = "LJF7|-#"
@@ -183,7 +184,7 @@ def backtrack(board, path, pos, frm):
         return c
 
     # Otherwise try the options
-    opts = options(board | path, pos)
+    opts = options(ChainMap(board, path), pos)
     if not opts:
         return False
     for opt in opts:
@@ -197,6 +198,7 @@ def backtrack(board, path, pos, frm):
     # We call backtrack on each option and return the first one that's true.
 
 def solve2(board):
+    board = fill_det(board)
     p = backtrack(board, {(0, 0) : "F"}, (0, 1), "left")
     return print_time(p)
 
@@ -223,4 +225,4 @@ r2 = parse(r2r)
 
 print(solve2(ex1))
 print(solve2(ex2))
-# print(solve2(big))
+print(solve2(big))
