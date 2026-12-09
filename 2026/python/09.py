@@ -114,26 +114,16 @@ def solve1(board):
 print(solve1(ex2), 1853455)
 print(solve1(big), 8117765593)
 
-def fill(board):
-    # Coordinate where to split
-    possible = {(i, j) for (i, j), x in board.items() if x == "."}
-    if not possible:
-        return [board]
-    i, j = possible.pop()
-    candidates = []
-    for opt in options(board, i, j):
-        b1 = board.copy()
-        b1[i, j] = opt
-        b1 = fill_det(b1)
-        if b1:
-            candidates.extend(fill(b1))
-    return candidates
 
-# |FLJ7-
-def cyclep(board):
-    cycle = [(0, 0)]
-    frm = "left"
-    (x, y) = (0, 1)
+# It's too slow to fill in all of the cases sudoku style
+# I realise now it would be much better to just construct the cycle itself -
+# Start from (0, 0), follow when possible, if cycle went bad (reached existing point not 0, 0), backtrack
+
+# -|FJL7
+def walk(board, cycle, current, frm):
+    "Walk the cycle deterministically when possible"
+    (x, y) = current
+    cycle = list(cycle)
     while not (x, y) in cycle:
         cycle.append((x, y))
         match frm, board[x, y]:
@@ -172,15 +162,123 @@ def cyclep(board):
             case "bot", "F":
                 frm = "left"
                 y += 1
-            case x, y:
-                print(x, y)
-                assert False
-    return len(cycle)
+            case frm, ".": # Stay put, await new instruction
+                return cycle[:-1], (x, y), frm
+    return cycle, (x, y), frm
+
+def nxt(glyph, current, frm):
+    x, y = current
+    frm = str(frm)
+    match frm, glyph:
+        case "left", "-":
+            y += 1
+        case "left", "J":
+            frm = "bot"
+            x -= 1
+        case "left", "7":
+            frm = "top"
+            x += 1
+
+        case "right", "-":
+            y -= 1
+        case "right", "L":
+            frm = "bot"
+            x -= 1
+        case "right", "F":
+            frm = "top"
+            x += 1
+
+        case "top", "|":
+            x += 1
+        case "top", "L":
+            frm = "left"
+            y += 1
+        case "top", "J":
+            frm = "right"
+            y -= 1
+
+        case "bot", "|":
+            x -= 1
+        case "bot", "7":
+            frm = "right"
+            y -= 1
+        case "bot", "F":
+            frm = "left"
+            y += 1
+    return (x, y), frm
+
+def reject(data, walk):
+    board, slots = data
+    cycle, current, frm = walk
+    # Invalid slot or completed cycle too short or incomplete cycle
+    return walk[-1] != (0, 0) or len(walk) != slots or current in cycle
+
+def accept(data, walk):
+    board, slots = data
+    cycle, current, frm = walk
+    return  == (0, 0) and len(walk) == slots
+
+def output(data, walk):
+    return data, walk
+
+def backtrack(data, walk):
+    print(data, walk)
+    if reject(data, walk):
+        return None
+    if accept(data, walk):
+        output(data, walk)
+
+    board, slots = data
+    cycle, (x1, y1), frm1 = walk
+    glyph1 = board[x1, y1]
+    (x2, y2), frm2 = nxt(glyph1, (x1, y1), frm1)
+    glyph2 = board[x2, y2]
+    if glyph2 != ".":
+        s = cycle + glyph2, (x2, y2), frm2
+        return backtrack(data, s)
+    else:
+        opt = options(board, x2, y2)
+        glyph2 = opt.pop()
+        s = cycle + glyph2, (x2, y2), frm2
+        while s:
+            backtrack
+
+
+
+
+
+
+def fill(board, cycle, current, frm, l=1):
+    cycle, current, frm = walk(board, cycle, current, frm)
+    stack = []
+    changes = {}
+
+
+
+    if (0, 0) in cycle:
+        if "." in board.values():
+            return []
+        else:
+            return [board]
+    elif current in cycle:
+        return []
+    else:
+        candidates = []
+        i, j = current
+        opts = options(board, i, j)
+        if not opts:
+            return []
+        for opt in opts:
+            b1 = board.copy()
+            b1[i, j] = opt
+            if b1:
+                candidates.extend(fill(b1, cycle, current, frm, l+1))
+        return candidates
 
 def solve2(board):
-    candidates = [(cyclep(b), b) for b in fill(board)]
-    candidates.sort(key=lambda x: x[0], reverse=True)
-    return print_time(candidates[0][1])
+    slots = len(v for v in board.values if v != "#")
+    board = fill_det(board)
+    return fill(board, [], (0, 1), "left")
 
 
 
@@ -204,6 +302,6 @@ F--JF-7F7|
 LJLJL----J"""
 r2 = parse(r2r)
 
-print(solve2(ex1))
-print(solve2(ex2))
-print(solve2(big))
+len(solve2(big))
+# print(solve2(ex2))
+# print(solve2(big))
