@@ -11,65 +11,34 @@ Password length: 8""")
 with open("../input/08.txt") as f:
     data = parse(f.read())
 
-def step(password, N):
-    new = password[N - 1:N+N-1:]
-    return password + new[::-1], new[::-1]
-
-def solve1(seed, start, length):
-    password = seed
-    n = 1
-    elements = [seed]
-    while len(password) < start + length:
-        password, _ = step(password, n)
-        n += 1
-    return password[start - 1:start + length - 1]
-
-# print(solve1(*sample))
-# solve1(*data)
-
 def noft(t):
     return 0.5 * (1 + (8 * t + 1) ** 0.5)
 
 def triag(n):
     return n * (n - 1) // 2
 
-test = "123456"
-test2 = str(test)
-test3 = [test]
-for i in range(1, 10):
-    test2, t = step(test2, i)
-    test3.append(t)
-# print(test2)
-# print(test3)
-# test2[32] = 3
-
 def fn(original, pos):
     l = len(original)
     if pos < l:
         return original[pos]
-    n = int(noft(pos - l)) # round down - block number
-    t = triag(n)
-    st = t + l
-    relative_index = pos - st
-    inverted = n - relative_index - 1
-    block_index = n - 1
-    reduced = block_index + inverted
-    # print(original, pos, l, n, t, st, relative_index, inverted, block_index, reduced)
+    n = int(noft(pos - l))            # round down - block number
+    t = triag(n)                      # which triangle number the block corresponds to
+    st = t + l                        # the first index of the block
+    relative_index = pos - st         # index of target within its block
+    inverted = n - relative_index - 1 # the inverse index - since the block is inverted
+    block_index = n - 1               # the index of the origin of the block's numbers
+    reduced = block_index + inverted  # the index of the targeted number
     return fn(original, reduced)
 
-fn(test, 32)
-fn(test, 7)
-fn(test, 2)
-
-def solve2(seed, start, length):
+def solve(seed, start, length):
     password = ""
     for i in range(length):
         password += fn(seed, start + i - 1)
     return password
 
-print(solve2(*sample))
+print(solve(*sample))
 seed, start, length = sample
-print(solve2(seed, int(1e14 + start), length))
-print(solve2(*data))
+print(solve(seed, int(1e14 + start), length))
+print(solve(*data))
 seed, start, length = data
-print(solve2(seed, int(1e14 + start), length))
+print(solve(seed, int(1e14 + start), length))
