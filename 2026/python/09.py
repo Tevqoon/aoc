@@ -4,20 +4,10 @@ nondots = "LJF7|-#"
 def parse(raw):
     points = {}
     lines = raw.strip().split("\n")
-    mx = len(lines)
-    my = len(lines[0])
     for i, line in enumerate(lines):
         for j, x in enumerate(line):
-            points[(i, j)] = x
-    for i in range(-1, mx + 2):
-        points[-1, i] = "#"
-        points[mx, i] = "#"
-    for j in range(-1, my + 2):
-        points[j, -1] = "#"
-        points[j, my] = "#"
-
-    # points["mx"] = mx
-    # points["my"] = my
+            if x != "#":
+                points[(i, j)] = x
     return points
 
 exampleraw1 = """...#..
@@ -44,49 +34,48 @@ with open("../input/09.txt") as f:
 
 def printboard(board):
     b = ""
-    mx = max(x for x, _ in board) - 1
-    my = max(y for _, y in board) - 1
+    mx = max(x for x, _ in board) + 1
+    my = max(y for _, y in board) + 1
     for i in range(mx):
         for j in range(my):
-            x = board[i, j]
-            if len(x) == 1:
-                b += board[i, j]
-            else:
-                b += "."
+            b += board.get((i, j), "#")
         b += "\n"
     print(b)
 
-def options(board, i, j, candidates=types):
+def options(board, pos, candidates=types):
+    i, j = pos
+    if board[i, j] != ".":
+        return board[i, j]
     candidates = set(candidates)
-    if board[i - 1, j] in "#-LJ":
+    if board.get((i - 1, j), "#") in "#-LJ":
         candidates -= set("|LJ")
-    if board[i - 1, j] in "|F7":
+    if board.get((i - 1, j), "#") in "|F7":
         candidates -= set("-F7")
 
-    if board[i + 1, j] in "#-F7":
+    if board.get((i + 1, j), "#") in "#-F7":
         candidates -= set("|F7")
-    if board[i + 1, j] in "|LJ":
+    if board.get((i + 1, j), "#") in "|LJ":
         candidates -= set("-LJ")
 
-    if board[i, j + 1] in "#|FL":
+    if board.get((i, j + 1), "#") in "#|FL":
         candidates -= set("-FL")
-    if board[i, j + 1] in "-7J":
+    if board.get((i, j + 1), "#") in "-7J":
         candidates -= set("|7J")
 
-    if board[i, j - 1] in "#|J7":
+    if board.get((i, j - 1), "#") in "#|J7":
         candidates -= set("-J7")
-    if board[i, j - 1] in "-FL":
+    if board.get((i, j - 1), "#") in "-FL":
         candidates -= set("|FL")
 
     return candidates
 
 def step(board):
     new = board.copy()
-    for (i, j), x in board.items():
+    for pos, x in board.items():
         if x == ".":
-            o = options(board, i, j)
+            o = options(board, pos)
             if len(o) == 1:
-                new[i, j] = o.pop()
+                new[pos] = o.pop()
             elif len(o) == 0:
                 return None
     return new
@@ -114,57 +103,14 @@ def solve1(board):
 print(solve1(ex2), 1853455)
 print(solve1(big), 8117765593)
 
-
 # It's too slow to fill in all of the cases sudoku style
 # I realise now it would be much better to just construct the cycle itself -
 # Start from (0, 0), follow when possible, if cycle went bad (reached existing point not 0, 0), backtrack
 
-# -|FJL7
-def walk(board, cycle, current, frm):
-    "Walk the cycle deterministically when possible"
-    (x, y) = current
-    cycle = list(cycle)
-    while not (x, y) in cycle:
-        cycle.append((x, y))
-        match frm, board[x, y]:
-            case "left", "-":
-                y += 1
-            case "left", "J":
-                frm = "bot"
-                x -= 1
-            case "left", "7":
-                frm = "top"
-                x += 1
-
-            case "right", "-":
-                y -= 1
-            case "right", "L":
-                frm = "bot"
-                x -= 1
-            case "right", "F":
-                frm = "top"
-                x += 1
-
-            case "top", "|":
-                x += 1
-            case "top", "L":
-                frm = "left"
-                y += 1
-            case "top", "J":
-                frm = "right"
-                y -= 1
-
-            case "bot", "|":
-                x -= 1
-            case "bot", "7":
-                frm = "right"
-                y -= 1
-            case "bot", "F":
-                frm = "left"
-                y += 1
-            case frm, ".": # Stay put, await new instruction
-                return cycle[:-1], (x, y), frm
-    return cycle, (x, y), frm
+# Ok, new plan. The cycle itself will be an output.
+# If I save the position along with the letters, it's reconstructible.
+# That way backtracking can work better.
+# In addition, to check the options for the next
 
 def nxt(glyph, current, frm):
     x, y = current
@@ -207,79 +153,38 @@ def nxt(glyph, current, frm):
             y += 1
     return (x, y), frm
 
-def reject(data, walk):
-    board, slots = data
-    cycle, current, frm = walk
-    # Invalid slot or completed cycle too short or incomplete cycle
-    return walk[-1] != (0, 0) or len(walk) != slots or current in cycle
+def reject(board, path, pos, frm):
+    return pos == (0, 0) and len(path) != len(board) or pos in path
 
-def accept(data, walk):
-    board, slots = data
-    cycle, current, frm = walk
-    return  == (0, 0) and len(walk) == slots
+def accept(board, path, pos, frm):
+    return pos == (0, 0) and len(path) == len(board)
 
-def output(data, walk):
-    return data, walk
+# The board is just the points that are forced from the first part
+# The walk itself contains the new additions we made.
+# Dictionaries are insertion ordered, so our path can also be
 
-def backtrack(data, walk):
-    print(data, walk)
-    if reject(data, walk):
-        return None
-    if accept(data, walk):
-        output(data, walk)
+def backtrack(board, path, pos, frm):
+    # print(path, pos, frm)
+    # printboard(path)
+    if accept(board, path, pos, frm):
+        return path # Found it!
+    if reject(board, path, pos, frm):
+        return False
+    # First see if we have a glyph, continue the path while we can
+    g = board[pos]
+    if g != ".":
+        pos2, frm2 = nxt(g, pos, frm)
+        return backtrack(board, path | {pos : g}, pos2, frm2)
 
-    board, slots = data
-    cycle, (x1, y1), frm1 = walk
-    glyph1 = board[x1, y1]
-    (x2, y2), frm2 = nxt(glyph1, (x1, y1), frm1)
-    glyph2 = board[x2, y2]
-    if glyph2 != ".":
-        s = cycle + glyph2, (x2, y2), frm2
-        return backtrack(data, s)
-    else:
-        opt = options(board, x2, y2)
-        glyph2 = opt.pop()
-        s = cycle + glyph2, (x2, y2), frm2
-        while s:
-            backtrack
-
-
-
-
-
-
-def fill(board, cycle, current, frm, l=1):
-    cycle, current, frm = walk(board, cycle, current, frm)
-    stack = []
-    changes = {}
-
-
-
-    if (0, 0) in cycle:
-        if "." in board.values():
-            return []
-        else:
-            return [board]
-    elif current in cycle:
-        return []
-    else:
-        candidates = []
-        i, j = current
-        opts = options(board, i, j)
-        if not opts:
-            return []
-        for opt in opts:
-            b1 = board.copy()
-            b1[i, j] = opt
-            if b1:
-                candidates.extend(fill(b1, cycle, current, frm, l+1))
-        return candidates
+    # Otherwise try the options
+    for opt in options(board | path, pos):
+        pos2, frm2 = nxt(opt, pos, frm)
+        c = backtrack(board, path | {pos : opt}, pos2, frm2)
+        if c: return c
+    # We call backtrack on each option and return the first one that's true.
 
 def solve2(board):
-    slots = len(v for v in board.values if v != "#")
-    board = fill_det(board)
-    return fill(board, [], (0, 1), "left")
-
+    return backtrack(board, {(0, 0) : "F"}, (0, 1), "left")
 
 
 r1r = """F-7#F7
@@ -302,6 +207,7 @@ F--JF-7F7|
 LJLJL----J"""
 r2 = parse(r2r)
 
-len(solve2(big))
-# print(solve2(ex2))
-# print(solve2(big))
+printboard(solve2(ex1))
+assert solve2(ex1) == r1
+printboard(solve2(ex2))
+assert solve2(ex2) == r2
