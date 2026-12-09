@@ -1,15 +1,27 @@
-# Add # around the rim, this simplifies logic for removing candidates
-def pad(board):
-    lx = len(board)
-    ly = len(board[0])
-    new = [["#" for _ in range(ly + 2)] for _ in range(lx + 2)]
-    for i, line in enumerate(board):
-        for j, x in enumerate(line):
-            new[i + 1][j + 1] = x
-    return new
+types = frozenset("|-F7LJ")
+nondots = "LJF7|-#"
 
 def parse(raw):
-    return pad([[x for x in line.strip()] for line in raw.strip().split("\n")])
+    points = {}
+    lines = raw.strip().split("\n")
+    mx = len(lines)
+    my = len(lines[0])
+    for i, line in enumerate(lines):
+        for j, x in enumerate(line):
+            if x != ".":
+                points[(i, j)] = set(x)
+            else:
+                points[(i, j)] = set(types)
+    for i in range(-1, mx + 2):
+        points[-1, i] = {"#"}
+        points[mx, i] = {"#"}
+    for j in range(-1, my + 2):
+        points[j, -1] = {"#"}
+        points[j, my] = {"#"}
+
+    # points["mx"] = mx
+    # points["my"] = my
+    return points
 
 exampleraw1 = """...#..
 ......
@@ -51,72 +63,87 @@ ex3 = parse(exampleraw3)
 with open("../input/09.txt") as f:
     big = parse(f.read())
 
-basetimes = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, "#": 0, "." : 0}
-types = frozenset("|-F7LJ")
-
 def printboard(board):
-    print("\n".join(["".join(line) for line in board]), "\n")
+    b = ""
+    mx = max(x for x, _ in board) - 1
+    my = max(y for _, y in board) - 1
+    for i in range(mx):
+        for j in range(my):
+            x = board[i, j]
+            if len(x) == 1:
+                b += board[i, j]
+            else:
+                b += "."
+        b += "\n"
+    print(b)
 
-
-
-def options(board, i, j, candidates=types):
-    candidates = set(candidates)
-    if board[i - 1][j] in "#-LJ":
+def options(board, i, j, candidates):
+    if board[i - 1, j] <= set("#-LJ"):
         candidates -= set("|LJ")
-    if board[i - 1][j] in "|F7":
+    if board[i - 1, j] <= set("|F7"):
         candidates -= set("-F7")
 
-    if board[i + 1][j] in "#-F7":
+    if board[i + 1, j] <= set("#-F7"):
         candidates -= set("|F7")
-    if board[i + 1][j] in "|LJ":
+    if board[i + 1, j] <= set("|LJ"):
         candidates -= set("-LJ")
 
-    if board[i][j + 1] in "#|FL":
+    if board[i, j + 1] <= set("#|FL"):
         candidates -= set("-FL")
-    if board[i][j + 1] in "-7J":
+    if board[i, j + 1] <= set("-7J"):
         candidates -= set("|7J")
 
-    if board[i][j - 1] in "#|J7":
+    if board[i, j - 1] <= set("#|J7"):
         candidates -= set("-J7")
-    if board[i][j - 1] in "-FL":
+    if board[i, j - 1] <= set("-FL"):
         candidates -= set("|FL")
 
     return candidates
 
 def step(board): # Fills all possible candidates now
-    new = [[x for x  in line] for line in board]
-    for i, line in enumerate(board):
-        for j, x in enumerate(line):
-            if x == ".":
-                o = options(board, i, j)
-                if len(o) == 1:
-                    new[i][j] = o.pop()
-                elif len(o) == 0:
-                    printboard(board)
-                    print(i,j,x)
-                    assert False
+    new = board.copy()
+    for (i, j), x in board.items():
+        if type(x) is set:
+            o = options(board, i, j, x)
+            if len(o) == 1:
+                new[i, j] = o.pop()
+            elif len(o) == 0:
+                assert False
     return new
 
 def fill(board):
-    old = board
     new = step(board)
-    N = 0
-    while old != new and N < 10:
-        old = new
-        new = step(new)
-    return new
+    if board == new:
+        return new
+    else:
+        return fill(new)
 
-
-
+basetimes = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, "#": 0, "." : 0}
 def print_time(board):
     time = 0
-    for i, line in enumerate(board):
-        for j, x in enumerate(line):
-            # Adjust indexes for padding
-            time += basetimes[x] * (1 + (i - 1) + ((j - 1) * 1000))
+    for (i, j), x in board.items():
+        if len(x) == 1:
+            time += basetimes[x.pop()] * (1 + i + (j * 1000))
     return time
+
+def solve1(board):
+    return print_time(fill(board))
 
 print(print_time(ex3))
 print(print_time(res2))
-printboard(fill(ex1))
-print_time(fill(big))
+print(solve1(ex2))
+print(solve1(big))
+
+# For solve2, we switch to considering the board as having candidates in each cell
+# If we have a situation where there's no candidates anywhere, backtrack
+# Keep candidates of length 1
+# If there's more than 1 candidate somewhere, pick an option (might switch to pqueue)
+# If board is full, check it's connected
+# Let's try backtracking first
+
+
+def solve2(board):
+    optionboard = {(i, j) : options(board, i, j) for (i, j) in board if i != "m"}
+    return aux(optionboard)
+
+print(solve2(ex1))
