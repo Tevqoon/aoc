@@ -1,19 +1,13 @@
-import sys
-from collections import ChainMap
-
-sys.setrecursionlimit(10_000)
+from disjoint_set import DisjointSet
 
 types = frozenset("|-F7LJ")
 nondots = "LJF7|-#"
 
 def parse(raw):
-    points = {}
-    lines = raw.strip().split("\n")
-    for i, line in enumerate(lines):
-        for j, x in enumerate(line):
-            if x != "#":
-                points[(i, j)] = x
-    return points
+    return { (x, y) : c
+             for x, line in enumerate(raw.strip().split("\n"))
+             for y, c in enumerate(line)
+             if c != "#"}
 
 exampleraw1 = """...#..
 ......
@@ -112,103 +106,13 @@ print(solve1(big), 8117765593)
 # I realise now it would be much better to just construct the cycle itself -
 # Start from (0, 0), follow when possible, if cycle went bad (reached existing point not 0, 0), backtrack
 
-# Ok, new plan. The cycle itself will be an output.
-# If I save the position along with the letters, it's reconstructible.
-# That way backtracking can work better.
-# In addition, to check the options for the next
-
-def nxt(glyph, current, frm):
-    x, y = current
-    frm = str(frm)
-    match frm, glyph:
-        case "left", "-":
-            y += 1
-        case "left", "J":
-            frm = "bot"
-            x -= 1
-        case "left", "7":
-            frm = "top"
-            x += 1
-
-        case "right", "-":
-            y -= 1
-        case "right", "L":
-            frm = "bot"
-            x -= 1
-        case "right", "F":
-            frm = "top"
-            x += 1
-
-        case "top", "|":
-            x += 1
-        case "top", "L":
-            frm = "left"
-            y += 1
-        case "top", "J":
-            frm = "right"
-            y -= 1
-
-        case "bot", "|":
-            x -= 1
-        case "bot", "7":
-            frm = "right"
-            y -= 1
-        case "bot", "F":
-            frm = "left"
-            y += 1
-    return (x, y), frm
-
-def reject(board, path, pos, frm):
-    return pos == (0, 0) and len(path) != len(board) or pos in path
-
-def accept(board, path, pos, frm):
-    return pos == (0, 0) and len(path) == len(board)
-
-# The board is just the points that are forced from the first part
-# The walk itself contains the new additions we made.
-# Dictionaries are insertion ordered, so our path can also be
-
-def backtrack(board, path, pos, frm):
-    if accept(board, path, pos, frm):
-        return dict(path) # Copy
-    if reject(board, path, pos, frm):
-        return False
-    # First see if we have a glyph, continue the path while we can
-    g = board[pos]
-    if g != ".":
-        pos2, frm2 = nxt(g, pos, frm)
-        path[pos] = g
-        c = backtrack(board, path, pos2, frm2)
-        if not c:
-            del path[pos]
-        return c
-
-    # Otherwise try the options
-    opts = options(ChainMap(board, path), pos)
-    if not opts:
-        return False
-    for opt in opts:
-        pos2, frm2 = nxt(opt, pos, frm)
-        path[pos] = opt
-        c = backtrack(board, path, pos2, frm2)
-        if c:
-            return c
-        del path[pos]
-    return False
-    # We call backtrack on each option and return the first one that's true.
-
-def solve2(board):
-    board = fill_det(board)
-    p = backtrack(board, {(0, 0) : "F"}, (0, 1), "left")
-    return print_time(p)
-
-
 r1r = """F-7#F7
 L7|FJ|
 FJLJFJ
 L7F7L7
 FJ|L7|
 L-J#LJ"""
+
 r1 = parse(r1r)
 
 r2r = """F7F-7F7F-7
@@ -222,6 +126,78 @@ F--JF-7F7|
 |||||L---7
 LJLJL----J"""
 r2 = parse(r2r)
+
+
+def solve2(board):
+    board = dict(board)
+    d = DisjointSet.from_iterable(board)
+    for (x, y), c in board.items():
+        if c in "JL|" and (p2 := (x - 1, y)) in board: d.union((x, y), p2)
+        if c in "7F|" and (p2 := (x + 1, y)) in board: d.union((x, y), p2)
+        if c in "J7-" and (p2 := (x, y - 1)) in board: d.union((x, y), p2)
+        if c in "LF-" and (p2 := (x, y + 1)) in board: d.union((x, y), p2)
+
+    finished = False
+    while not finished:
+        finished = True
+        for (x, y), c in board.items():
+            if c != ".":
+                continue
+
+            # Consider the states of the neighbors
+            # Blocked
+            lb = board.get((x, y - 1), '#') in "#J7|"
+            rb = board.get((x, y + 1), '#') in "#LF|"
+            ub = board.get((x - 1, y), '#') in "#JL-"
+            db = board.get((x + 1, y), '#') in "#7F-"
+            # Connected
+            lc = board.get((x, y - 1), '#') in "LF-"
+            rc = board.get((x, y + 1), '#') in "J7-"
+            uc = board.get((x - 1, y), '#') in "7F|"
+            dc = board.get((x + 1, y), '#') in "JL|"
+            # Free - includes dots for ambiguous 3 block situations
+            lf = board.get((x, y - 1), '#') in ".LF-"
+            rf = board.get((x, y + 1), '#') in ".J7-"
+            uf = board.get((x - 1, y), '#') in ".7F|"
+            df = board.get((x + 1, y), '#') in ".JL|"
+            # If they are connected elsewhere, consider them blocked from this side
+            if not lb and not lc and d.connected((x, y), (x, y - 1)): lb = True
+            if not rb and not rc and d.connected((x, y), (x, y + 1)): rb = True
+            if not ub and not uc and d.connected((x, y), (x - 1, y)): ub = True
+            if not db and not dc and d.connected((x, y), (x + 1, y)): db = True
+            # We use the connected components to "fuzz" around our endpoints
+            # Figure out if we can assign a value
+            n = None
+
+            # Exactly 2 are blocked or connected
+            if lb and rb: n = "|"
+            if ub and db: n = "-"
+
+            if lb and ub and rf and df: n = 'F'
+            if lb and db and rf and uf: n = 'L'
+            if rb and ub and lf and df: n = '7'
+            if rb and db and lf and uf: n = 'J'
+
+            if lc and rc: n = "-"
+            if uc and dc: n = "|"
+
+            if lc and uc: n = "J"
+            if lc and dc: n = "7"
+            if rc and uc: n = "L"
+            if rc and dc: n = "F"
+
+            # Continue if any character moved.
+            if n:
+                finished = False
+                board[(x, y)] = n
+                # print((x, y), "lb:", lb, "rb:", rb, "ub:", ub, "db:", db, "lc:", lc, "rc:", rc, "uc:", uc)
+                #printboard(board)
+                # Merge the points around the new character
+                if n in "J7-" and (p2 := (x, y - 1)) in board: d.union((x, y), p2)
+                if n in "LF-" and (p2 := (x, y + 1)) in board: d.union((x, y), p2)
+                if n in "JL|" and (p2 := (x - 1, y)) in board: d.union((x, y), p2)
+                if n in "7F|" and (p2 := (x + 1, y)) in board: d.union((x, y), p2)
+    return print_time(board)
 
 print(solve2(ex1))
 print(solve2(ex2))
