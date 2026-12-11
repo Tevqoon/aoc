@@ -74,7 +74,7 @@ def try_merge(i1, i2):
     (a1, a2) = i1
     (b1, b2) = i2
     # No intersection
-    if b1 > a2 or a1 > b2:
+    if b1 > a2 + 1 or a1 > b2 + 1:
         return False
     # Return union if we can
     else:
@@ -93,56 +93,35 @@ def merge(intervals):
     new.append(i1)
     return new
 
-
 def solve(lines):
-    ifs = 0
     intervals = [(2026, 2026)]
     for i, (kind, data) in enumerate(lines):
-        print(i, len(intervals), intervals, ifs)
         new = []
-        if kind == "if": ifs += 1
-        if i >= 15: return(sorted(intervals))
         for a, b in intervals:
-            # We need to both split the case and check consistency
-            print(kind, data)
             if kind == "if":
                 op, c, n = data
-                # Split to two intervals - relevant and irrelevant
-                # I.e. can one of them get passed through by itself?
-                # Both functions are continuous, so the preimage will always behave nicely by taking endpoints and sorting.
-                # The interval split is well-behaved:
-                # The part of the interval that passes the condition can only do so unchanged.
-                # The part which doesn't pass can only do so if it has changed.
-                # TODO: In this case we might also have to slice off a part of the preimage.
-
                 yes = (float("-inf"), n - 1) if c == "<" else (n + 1, float("+inf"))
                 no  = (n, float("+inf"))     if c == "<" else (float("-inf"), n)
-                i1 = intersect((a, b), yes)
                 i2 = intersect((a, b), no)
+                # Part of interval that doesn't satisfy condition can come through as itself
                 if i2:
                     new.append(i2)
 
+                # The preimage intersected with the condition gives the other option for the branch.
+                # Both functions are continuous, so the preimage will always behave nicely by taking endpoints and sorting.
                 preimage = tuple(sorted((op(a), op(b))))
                 valid = intersect(preimage, yes)
                 if valid:
                     new.append(valid)
-
-                # x1 = op(candidate)
-                # if cond(x1):
-                #     new.append(op(candidate))
-                # if not cond(candidate):
-                #     new.append(candidate)
-
 
             elif kind == "nif":
                 op = data
                 new.append(tuple(sorted((op(a), op(b)))))
             else:
                 assert False
-        intervals = new
-    print(sorted(intervals))
+        intervals = merge(new)
     return sum(b - a + 1 for a, b in intervals)
 
 
 print(solve(sample))
-# print(solve(data))
+print(solve(data))
