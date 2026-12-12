@@ -25,21 +25,21 @@ with open("../input/12.txt") as f:
     big = parse(f.read())
 
 def printb(board):
-    mx = max(x for x, _ in board) + 1
-    my = max(y for y, _ in board) + 1
+    s = max(x for x, _ in board) + 1
+    s = max(y for y, _ in board) + 1
     s = ""
-    for x in range(mx):
-        for y in range(my):
+    for x in range(s):
+        for y in range(s):
             s += board[(x, y)]
         s += "\n"
     print(s)
 
 def printm(mundane):
-    mx = max(x for (x, _) in mundane) + 1
-    my = max(y for (y, _) in mundane) + 1
+    s = max(x for (x, _) in mundane) + 1
+    s = max(y for (y, _) in mundane) + 1
     s = ""
-    for x in range(mx):
-        for y in range(my):
+    for x in range(s):
+        for y in range(s):
             s += "." if (x, y) in mundane else "#"
         s += "\n"
     print(s)
@@ -133,49 +133,65 @@ def board_dijkstra(board, mundanes, starts):
                 heapq.heappush(heap, (nd, nxt_abs, nxt_rel))
     return exits
 
-def solve_lr(board, mundanes):
+def solve_lr(board, connections):
     starts = [(0, (x, y), (xr, yr))
               for (x, y), c in board.items() if y == 0
-              for (xr, yr) in mundanes[c] if yr == 0]
-    exits = board_dijkstra(board, mundanes, starts)
+              for (xr, yr) in connections[c] if yr == 0]
+    exits = board_dijkstra(board, connections, starts)
     print(exits)
     return min(d for (_, direction, _), d in exits.items() if direction == "r")
 
-def expand_board(board, prev_connections, size):
+def expand_board(board, prev_connections, s):
     mx = max(x for x, _ in board) + 1
     my = max(y for _, y in board) + 1
     connections = defaultdict(dict)
 
     for (x, y), c in board.items():
         for (rx, ry) in prev_connections[c]:
-            edge = ((y == 0 and ry == 0) or (y == my - 1 and ry == size - 1) or
-                    (x == 0 and rx == 0) or (x == mx - 1 and rx == size - 1))
+            edge = ((y == 0 and ry == 0) or (y == my - 1 and ry == s - 1) or
+                    (x == 0 and rx == 0) or (x == my - 1 and rx == s - 1))
             if not edge:
                 continue
 
-            entry = (x * size + rx, y * size + ry)
+            entry = (x * s + rx, y * s + ry)
             exits = board_dijkstra(board, prev_connections, [(0, (x, y), (rx, ry))])
             for ((ex, ey), d, (lx, ly)), cost in exits.items():
                 dx, dy = delta[d]
-                nx, ny = (((ex + dx) % mx) * size + lx, ((ey + dy) % my) * size + ly)
-                exit_cell = ((nx - dx) % (mx * size), (ny - dy) % (my * size))
+                nx, ny = (((ex + dx) % mx) * s + lx, ((ey + dy) % my) * s + ly)
+                exit_cell = ((nx - dx) % (mx * s), (ny - dy) % (my * s))
                 if exit_cell == entry:
                     continue
                 if (nx, ny) not in connections[entry] or cost < connections[entry][(nx, ny)][0]:
                     connections[entry][(nx, ny)] = (cost, d)
     return connections
 
+def expand(boards, connections, size):
+    new_connections = {}
+    for name, board in boards.items():
+        new_connections[name] = expand_board(board, connections, size)
+    return new_connections
+
+
 exb, exm = mundanes_recursives(ex)
 # print(solve_lr(exb["T"], exm))
-sm = [(0, (x, y), (xr, yr))
-      for (x, y), c in exb["M"].items() if y == 0 or x == 0
-      for (xr, yr) in exm[c] if yr == 0 or x == 0]
 
-# print("From (1, 0): (abs, dir, rel)")
-# for x in board_dijkstra(exb["M"], exm, [(0, (1, 0), (xr, yr)) for (xr, yr) in exm["T"] if yr == 0]).items():
-#     print(x)
+# print(expand_board(exb["T"], exm))
+# print(expand(exb, exm))
 
-print(expand_board(exb["T"], exm, 5))
+def solve(boards, connections):
+    size0 = max(boards["T"], key=fst)[0] + 1
+    size = size0
+    for i in range(8):
+        connections = expand(boards, connections, size)
+        size *= size0
+        print(i)
+        # print(connections)
+    return solve_lr(boards["T"], connections) - 1
+
+print(solve(exb, exm))
+
+bigb, bigm = mundanes_recursives(big)
+print(solve(bigb, bigm))
 # The crux of the issue is that when we're assembling the boards, they don't always align perfectly
 # In principle, on every level we might need to try all of the mundanes
 # I think the way to solve this is to actually maintain entry and exit coordinates in every level
