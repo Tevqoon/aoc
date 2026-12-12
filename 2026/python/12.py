@@ -1,52 +1,11 @@
-from collections import deque, defaultdict
 import heapq
+from collections import defaultdict, deque
 from math import inf
-from itertools import chain
-
-def parse(data):
-    rooms = data.strip().split("\n\n\n")
-    schematic = {}
-    for room in rooms:
-        nameR, recursiveR, mundaneR = room.split("\n\n")
-        name = nameR[-3] # Assume 1 letter names
-        recursive = {(x, y) : c
-                     for (x, line) in enumerate(recursiveR.split("\n"))
-                     for (y, c) in enumerate(line) }
-        mundane = {(x, y)
-                   for x, line in enumerate(mundaneR.split("\n"))
-                   for y, c in enumerate(line) if c == "."}
-        schematic[name] = (recursive, mundane)
-    return schematic
-
-with open("../input/12ex.txt") as f:
-    ex = parse(f.read())
-
-with open("../input/12.txt") as f:
-    big = parse(f.read())
-
-def printb(board):
-    s = max(x for x, _ in board) + 1
-    s = max(y for y, _ in board) + 1
-    s = ""
-    for x in range(s):
-        for y in range(s):
-            s += board[(x, y)]
-        s += "\n"
-    print(s)
-
-def printm(mundane):
-    s = max(x for (x, _) in mundane) + 1
-    s = max(y for (y, _) in mundane) + 1
-    s = ""
-    for x in range(s):
-        for y in range(s):
-            s += "." if (x, y) in mundane else "#"
-        s += "\n"
-    print(s)
-
-mun1 = ex["T"][1]
 
 neigh = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+delta = {"u" : (-1, 0), "d" : (1, 0), "l" : (0, -1), "r" : (0, 1)}
+fst, snd = lambda x: x[0], lambda x: x[1]
+
 def board_bfs(board, start):
     dist = {start: 1}
     queue = deque([start])
@@ -59,8 +18,6 @@ def board_bfs(board, start):
                 queue.append(nxt_abs)
     return dist
 
-fst = lambda x: x[0]
-snd = lambda x: x[1]
 def process_mundane(mundane):
     top = min(mundane, key=fst)
     bot = max(mundane, key=fst)
@@ -92,15 +49,29 @@ def process_mundane(mundane):
         connections[lft][top] = (dl, "d") # (J) from lft to bot lands on top
     return connections
 
-# print(process_mundane(mun1))
-
-def mundanes_recursives(schematic):
-    mundanes = {name : process_mundane(mundane) for (name, (_, mundane)) in schematic.items()}
-    boards = {name : recursive for (name, (recursive, _)) in schematic.items()}
+def parse(data):
+    rooms = data.strip().split("\n\n\n")
+    mundanes = {}
+    boards = {}
+    for room in rooms:
+        nameR, recursiveR, mundaneR = room.split("\n\n")
+        name = nameR[-3] # Assume 1 letter names
+        recursive = {(x, y) : c
+                     for (x, line) in enumerate(recursiveR.split("\n"))
+                     for (y, c) in enumerate(line) }
+        mundane = {(x, y)
+                   for x, line in enumerate(mundaneR.split("\n"))
+                   for y, c in enumerate(line) if c == "."}
+        boards[name] = recursive
+        mundanes[name] = process_mundane(mundane)
     return boards, mundanes
 
-delta = {"u" : (-1, 0), "d" : (1, 0), "l" : (0, -1), "r" : (0, 1)}
-opposite = {"u": "d", "d": "u", "l": "r", "r": "l"}
+with open("../input/12ex.txt") as f:
+    ex = parse(f.read())
+
+with open("../input/12.txt") as f:
+    big = parse(f.read())
+
 
 def board_dijkstra(board, mundanes, starts):
     best = {}
@@ -149,7 +120,7 @@ def expand_board(board, prev_connections, s):
     for (x, y), c in board.items():
         for (rx, ry) in prev_connections[c]:
             edge = ((y == 0 and ry == 0) or (y == my - 1 and ry == s - 1) or
-                    (x == 0 and rx == 0) or (x == my - 1 and rx == s - 1))
+                    (x == 0 and rx == 0) or (x == mx - 1 and rx == s - 1))
             if not edge:
                 continue
 
@@ -166,32 +137,19 @@ def expand_board(board, prev_connections, s):
     return connections
 
 def expand(boards, connections, size):
-    new_connections = {}
-    for name, board in boards.items():
-        new_connections[name] = expand_board(board, connections, size)
-    return new_connections
+    return {name : expand_board(board, connections, size) for name, board in boards.items()}
 
-
-exb, exm = mundanes_recursives(ex)
-# print(solve_lr(exb["T"], exm))
-
-# print(expand_board(exb["T"], exm))
-# print(expand(exb, exm))
-
-def solve(boards, connections):
-    size0 = max(boards["T"], key=fst)[0] + 1
+def solve(data, iters=8, start="T"):
+    boards, connections = data
+    size0 = max(boards[start], key=fst)[0] + 1
     size = size0
-    for i in range(8):
+    for i in range(iters):
         connections = expand(boards, connections, size)
         size *= size0
-        print(i)
-        # print(connections)
-    return solve_lr(boards["T"], connections) - 1
+    return solve_lr(boards[start], connections) - 1
 
-print(solve(exb, exm))
-
-bigb, bigm = mundanes_recursives(big)
-print(solve(bigb, bigm))
+print(solve(ex))
+print(solve(big))
 # The crux of the issue is that when we're assembling the boards, they don't always align perfectly
 # In principle, on every level we might need to try all of the mundanes
 # I think the way to solve this is to actually maintain entry and exit coordinates in every level
