@@ -1,7 +1,7 @@
 from collections import deque, defaultdict
 import heapq
 from math import inf
-
+from itertools import chain
 
 def parse(data):
     rooms = data.strip().split("\n\n\n")
@@ -141,22 +141,41 @@ def solve_lr(board, mundanes):
     print(exits)
     return min(d for (_, direction, _), d in exits.items() if direction == "r")
 
+def expand_board(board, prev_connections, size):
+    mx = max(x for x, _ in board) + 1
+    my = max(y for _, y in board) + 1
+    connections = defaultdict(dict)
 
+    for (x, y), c in board.items():
+        for (rx, ry) in prev_connections[c]:
+            edge = ((y == 0 and ry == 0) or (y == my - 1 and ry == size - 1) or
+                    (x == 0 and rx == 0) or (x == mx - 1 and rx == size - 1))
+            if not edge:
+                continue
 
-def expand(board, connections):
-    pass
-
-
+            entry = (x * size + rx, y * size + ry)
+            exits = board_dijkstra(board, prev_connections, [(0, (x, y), (rx, ry))])
+            for ((ex, ey), d, (lx, ly)), cost in exits.items():
+                dx, dy = delta[d]
+                nx, ny = (((ex + dx) % mx) * size + lx, ((ey + dy) % my) * size + ly)
+                exit_cell = ((nx - dx) % (mx * size), (ny - dy) % (my * size))
+                if exit_cell == entry:
+                    continue
+                if (nx, ny) not in connections[entry] or cost < connections[entry][(nx, ny)][0]:
+                    connections[entry][(nx, ny)] = (cost, d)
+    return connections
 
 exb, exm = mundanes_recursives(ex)
 # print(solve_lr(exb["T"], exm))
 sm = [(0, (x, y), (xr, yr))
-              for (x, y), c in exb["M"].items() if y == 0 or x == 0
-              for (xr, yr) in exm[c] if yr == 0 or x == 0]
+      for (x, y), c in exb["M"].items() if y == 0 or x == 0
+      for (xr, yr) in exm[c] if yr == 0 or x == 0]
 
-print("From (1, 0): (abs, dir, rel)")
-for x in board_dijkstra(exb["M"], exm, [(0, (1, 0), (xr, yr)) for (xr, yr) in exm["T"] if yr == 0]).items():
-    print(x)
+# print("From (1, 0): (abs, dir, rel)")
+# for x in board_dijkstra(exb["M"], exm, [(0, (1, 0), (xr, yr)) for (xr, yr) in exm["T"] if yr == 0]).items():
+#     print(x)
+
+print(expand_board(exb["T"], exm, 5))
 # The crux of the issue is that when we're assembling the boards, they don't always align perfectly
 # In principle, on every level we might need to try all of the mundanes
 # I think the way to solve this is to actually maintain entry and exit coordinates in every level
