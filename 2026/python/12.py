@@ -1,5 +1,5 @@
+from collections import deque, defaultdict
 import heapq
-from collections import deque
 from math import inf
 
 
@@ -71,18 +71,29 @@ def process_mundane(mundane):
     from_top = board_bfs(mundane, top)
     from_bot = board_bfs(mundane, bot)
     from_lft = board_bfs(mundane, lft)
-    lr = from_lft.get(rgt, inf)
-    ud = from_top.get(bot, inf)
-    ul = from_top.get(lft, inf)
-    ur = from_top.get(rgt, inf)
-    dr = from_bot.get(rgt, inf)
-    dl = from_bot.get(lft, inf)
-    return {"lr" : lr, "rl" : lr,
-            "ud" : ud, "du" : ud,
-            "ul" : ul, "lu" : ul,
-            "ur" : ur, "ru" : ur,
-            "dr" : dr, "rd" : dr,
-            "dl" : dl, "ld" : dl}
+
+    connections = defaultdict(dict)
+    if (lr := from_lft.get(rgt)):
+        connections[lft][lft] = (lr, "r") # (-) from left to right lands on lefd
+        connections[rgt][rgt] = (lr, "l") # (-) from right to left lands on right
+    if (ud := from_top.get(bot)):
+        connections[top][top] = (ud, "d") # (|) from top to bot lands on top
+        connections[bot][bot] = (ud, "u") # (|) from bot to top lands on bot
+    if (ul := from_top.get(lft)):
+        connections[top][rgt] = (ul, "l") # (7) from top to lft lands on rgt
+        connections[lft][bot] = (ul, "u") # (7) from lft to top lands on bot
+    if (ur := from_top.get(rgt)):
+        connections[top][lft] = (ur, "r") # (F) from top to right lands on left
+        connections[rgt][bot] = (ur, "u") # (F) from rgt to top lands on bot
+    if (dr := from_bot.get(rgt)):
+        connections[bot][lft] = (dr, "r") # (L) from bot to rgt lands on lft
+        connections[rgt][top] = (dr, "d") # (L) from rgt to bot lands on top
+    if (dl := from_bot.get(lft)):
+        connections[bot][rgt] = (dl, "l") # (J) from bot to lft lands on rgt
+        connections[lft][top] = (dl, "d") # (J) from lft to bot lands on top
+    return connections
+
+# print(process_mundane(mun1))
 
 def mundanes_recursives(schematic):
     mundanes = {name : process_mundane(mundane) for (name, (_, mundane)) in schematic.items()}
@@ -92,33 +103,7 @@ def mundanes_recursives(schematic):
 delta = {"u" : (-1, 0), "d" : (1, 0), "l" : (0, -1), "r" : (0, 1)}
 opposite = {"u": "d", "d": "u", "l": "r", "r": "l"}
 
-def board_mundane_bfs(board, mundanes, start):
-    """Search from a specific spot."""
-    best = {start : 0}
-    heap = [(0, start[0], start[1])]
-    while heap:
-        d, pos, side = heapq.heappop(heap)
-        if d > best.get((pos, side), inf):
-            continue
-        cost = mundanes[board[pos]]
-        x, y = pos
-        for to, (dx, dy) in delta.items():
-            c = cost.get(side + to)
-            if c == None or c == inf:
-                continue
-            nxt = (x + dx, y + dy)
-            if nxt not in board:
-                continue
-            state = (nxt, opposite[to])
-            nd = d + c
-            if nd < best.get(state, inf):
-                best[state] = nd
-                heapq.heappush(heap, (nd, nxt, opposite[to]))
-    return best
-
-def board_mundane_dijkstra(board, mundanes, start):
-    """start = (pos, entry_side).
-    Returns {(pos, exit_side): cost}, where cost includes crossing pos itself."""
+def board_dijkstra(board, mundanes, start):
     (x, y), entry = start
     dx, dy = delta[entry]
     prev = (x + dx, y + dy)
@@ -145,8 +130,9 @@ def board_mundane_dijkstra(board, mundanes, start):
     return best
 
 exm, exr = mundanes_recursives(ex)
-# printb(exr["T"])
-print(board_mundane_dijkstra(exr["T"], exm, ((2, 0), "l")))
+for name, mun in exm.items():
+    print(name, mun)
+# print(board_mundane_dijkstra(exr["T"], exm, ((2, 0), "l")))
 
 # The crux of the issue is that when we're assembling the boards, they don't always align perfectly
 # In principle, on every level we might need to try all of the mundanes
@@ -155,4 +141,11 @@ print(board_mundane_dijkstra(exr["T"], exm, ((2, 0), "l")))
 # One layer up, each cell can be an entry point, but since all of the cells are mundanes, they always have one entry/exit on each side.
 # But! Herein lies the issue. In principle, on layer 1, we can have multiple paths from each direction to each other direction, which might not be aligned.
 # So what we really need to keep track of is each direction's entry point and its endpoints.
-# I.e., instead of a general neighbor system going udlr,
+# I.e., instead of a general neighbor system going udlr, we can keep a "larger" coordinate system
+# where each cell has its relative entry and exit points, as well as the cost to go there.
+# So we will save data of the form (entry_coordinate, entry_direction, cost, exit_coordinate, exit_direction)
+# Every layer is N x previous layer, so instead of considering "every" entry point it will be better to store only the ones that actually connect to some exit point on the previous level
+# We can consider the mundane boards the same way.
+# Every level becomes blocks
+# This also simplifies the end result because we just filter over the possible paths for those that start from the left and end on the right - the latter works since the end result needs to
+# This further removes one layer of processing because we can transform the mundanes into the same format that recurses will use.
