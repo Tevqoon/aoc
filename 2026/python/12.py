@@ -61,7 +61,6 @@ def board_bfs(board, start):
 
 fst = lambda x: x[0]
 snd = lambda x: x[1]
-# inf = float('inf')
 def process_mundane(mundane):
     top = min(mundane, key=fst)
     bot = max(mundane, key=fst)
@@ -97,42 +96,53 @@ def process_mundane(mundane):
 
 def mundanes_recursives(schematic):
     mundanes = {name : process_mundane(mundane) for (name, (_, mundane)) in schematic.items()}
-    recursives = {name : recursive for (name, (recursive, _)) in schematic.items()}
-    return mundanes, recursives
+    boards = {name : recursive for (name, (recursive, _)) in schematic.items()}
+    return boards, mundanes
 
 delta = {"u" : (-1, 0), "d" : (1, 0), "l" : (0, -1), "r" : (0, 1)}
 opposite = {"u": "d", "d": "u", "l": "r", "r": "l"}
 
-def board_dijkstra(board, mundanes, start):
-    (x, y), entry = start
-    dx, dy = delta[entry]
-    prev = (x + dx, y + dy)
+# For a given expansion level, compute the shortest path left to right
+def solve_lr(board, mundanes):
+    heap = [(0, c, (x, y), (rx, ry))
+            for (x, y), c in board.items()
+            for (rx, ry) in mundanes[c]
+            if ry == 0 and y == 0]
     best = {}
-    heap = [(0, prev, opposite[entry])]
+    answer = inf
     while heap:
-        d, pos, out = heapq.heappop(heap)
-        if d > best.get((pos, out), inf):
+        d, mun, pos_abs, pos_rel = heapq.heappop(heap)
+        if d >= answer:
+            break
+        if d > best.get((pos_abs, pos_rel), inf):
             continue
-        dx, dy = delta[out]
-        nxt = (pos[0] + dx, pos[1] + dy)
-        if nxt not in board:
-            continue
-        cost = mundanes[board[nxt]]
-        for to in delta:
-            c = cost.get(opposite[out] + to)
-            if c is None or c == inf:
+
+        for nxt_rel, (cost, direction) in mundanes[mun].get(pos_rel, {}).items():
+            if cost is None:
                 continue
-            state = (nxt, to)
-            nd = d + c
+            nd = d + cost
+            x, y = pos_abs
+            dx, dy = delta[direction]
+            nxt_abs = (x + dx, y + dy)
+
+            if nxt_abs not in board:
+                if direction == "r":
+                    answer = min(answer, nd)
+                continue
+
+            state = (nxt_abs, nxt_rel)
             if nd < best.get(state, inf):
                 best[state] = nd
-                heapq.heappush(heap, (nd, nxt, to))
-    return best
+                heapq.heappush(heap, (nd, board[nxt_abs], nxt_abs, nxt_rel))
+    return answer
+
+def expand(boards, mundanes):
+    pass
+
+
 
 exm, exr = mundanes_recursives(ex)
-for name, mun in exm.items():
-    print(name, mun)
-# print(board_mundane_dijkstra(exr["T"], exm, ((2, 0), "l")))
+print(solve_lr(exr["T"], exm))
 
 # The crux of the issue is that when we're assembling the boards, they don't always align perfectly
 # In principle, on every level we might need to try all of the mundanes
