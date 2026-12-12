@@ -108,7 +108,7 @@ def solve(lines):
                     new.append(i2)
 
                 # The preimage intersected with the condition gives the other option for the branch.
-                # Both functions are continuous, so the preimage will always behave nicely by taking endpoints and sorting.
+                # Both functions are monotone, so the preimage will always behave nicely by taking endpoints and sorting.
                 preimage = tuple(sorted((op(a), op(b))))
                 valid = intersect(preimage, yes)
                 if valid:
