@@ -1,4 +1,4 @@
-from z3 import Int, Solver, Or, sat
+from z3 import Int, Bool, Optimize, Solver, Implies, And, Or, If, Sum, sat
 
 def P(name):
     return Int(f"{name}.x"), Int(f"{name}.y")
@@ -65,23 +65,41 @@ def solve1(equations, target="SHOVEL"):
 
 # We need to get the relevant subset of equations
 # So start out with the line that has the target, then read backwards to find all of the other equations which contain it
+# Data was evil so this didn't work naively, so after finding all the corresponding equations,
+# find the maximum satisfiable set of equations
 
-def solve(lines, target="SHOVEL"):
-    points = set()
-    queue = [target]
-    equations = set()
+def component(lines, target):
+    seen, queue = set(), [target]
     while queue:
-        point = queue.pop(0)
-        if point in points:
+        p = queue.pop()
+        if p in seen:
             continue
-        else:
-            for mentions, eqn in lines:
-                if point in mentions:
-                    queue.extend(mentions - {point})
-                    equations |= eqn
-            points.add(point)
-    return points
+        seen.add(p)
+        for m, _ in lines:
+            if p in m:
+                queue.extend(m - seen)
+    return seen
 
-print(solve(example1))
-print(solve(all_lines))
-print(solve(all_lines, "X"))
+def solve_maxsat(lines, target="X"):
+    comp = component(lines, target)
+    sub = [(m, list(eq)) for m, eq in lines if m & comp]
+    print(f"{len(sub)} lines in the component of {target}")
+
+    tx, ty = Int(f"{target}.x"), Int(f"{target}.y")
+    bs = [Bool(f"b{i}") for i in range(len(sub))]
+    cons = [Implies(b, And(eq)) for b, (_, eq) in zip(bs, sub)]
+    total = Sum([If(b, 1, 0) for b in bs])
+
+    opt = Optimize()
+    opt.add(cons)
+    opt.maximize(total)
+    assert opt.check() == sat
+    m = opt.model()
+    best = m.eval(total).as_long()
+    vx, vy = m.eval(tx, model_completion=True), m.eval(ty, model_completion=True)
+    print(f"max consistent: {best}/{len(sub)} lines, {target} = {vx},{vy}")
+    return f"{vx},{vy}"
+
+assert solve_maxsat(example1, "SHOVEL") == "10185,13797"
+assert solve_maxsat(all_lines, "SHOVEL") == "11866,13526"
+print(solve_maxsat(all_lines, "X"))
