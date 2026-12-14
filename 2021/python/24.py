@@ -63,8 +63,84 @@ def solve1(program):
             return s, n
     assert False
 
+def fn(z, w, flag, a, b):
+    x = 0
+    x += z
+    x %= 26
+    z //= flag
+    x -= a
+    x = 1 if x == w else 0
+    x = 1 if x == 0 else 0
+
+    y = 0
+    y += 25
+    y *= x
+    y += 1
+    z *= y
+
+    y = 0
+    y += w
+    y += b
+    y *= x
+    z += y
+    return z
+
+def preimage(t, flag, a, b, w):
+    """All (z, w) with fn(z, w, flag, a, b) == t."""
+    out = []
+    # x = 0: match branch
+    r = w - a                      # required z % 26
+    if 0 <= r <= 25:
+        if flag == 1:
+            if t % 26 == r:
+                out.append(t)
+        elif flag == 26:
+            out.append(26 * t + r)
+        else:
+            assert False
+    # x = 1: mismatch branch
+    d = t - (w + b)
+    if d >= 0 and d % 26 == 0:
+        q = d // 26
+        for r in range(flag):      # z // flag == q
+            z = flag * q + r
+            if z % 26 + a != w:
+                out.append(z)
+    return out
 
 with open("../input/24.txt") as f:
      prog = [parseline(line) for line in f]
 
-print(solve1(prog))
+# print(solve1(prog))
+
+triples = [(1, 15, 15),
+           (1, 15, 10),
+           (1, 12, 2),
+           (1, 13, 16),
+           (26, -12, 12),
+           (1, 10, 11),
+           (26, -9, 5),
+           (1, 14, 16),
+           (1, 13, 6),
+           (26, -14, 15 ),
+           (26, -11, 3),
+           (26, -2, 12),
+           (26, -16, 10),
+           (26, -14, 13)]
+triples.reverse()
+
+# The idea is the same as 2026 day 11 - Figure out the function,
+# invert it.
+# def preimage(t, flag, a, b, w):
+
+def solve(triples):
+    options = [(0, "")]
+
+    for flag, a, b in triples:
+        new = []
+        for x, nstr in options:
+            for w in range(1, 10):
+                for z in preimage(x, flag, a, b, w):
+                    new.append((z, str(w) + nstr))
+        options = new
+    return options
