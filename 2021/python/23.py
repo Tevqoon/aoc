@@ -22,7 +22,7 @@ def parse(lines):
 targets = {"A" : 2, "B" : 4, "C" : 6, "D" : 8}
 sources = {v : k for k, v in targets.items()}
 
-def neighbors(state):
+def neighbors(state, roomsize):
     corr, rooms = state
     candidates = []
 
@@ -36,7 +36,7 @@ def neighbors(state):
         if any(lo < i < hi for i, _ in corr): # Delete blocking
             continue
         dx = abs(target - n)
-        steps = dx + 2 - len(room)
+        steps = dx + roomsize - len(room)
         candidate = (corr - {(n, crab)}, rooms | {target : tuple([crab] + list(room))}) # TODO: Fix unholy
         candidates.append((steps, crab, candidate))
 
@@ -49,7 +49,7 @@ def neighbors(state):
             continue
         crab = room[0]
 
-        roomsteps = 3 - len(room) # To get to the cell outside the room
+        roomsteps = roomsize - len(room) + 1 # To get to the cell outside the room
         left_limit  = max(i for (i, _) in chain([(-1, 0)], corr) if i < n) + 1
         right_limit = min(i for (i, _) in chain(corr, [(11, 0)]) if i > n) - 1
         for i in chain(range(left_limit, n), range(n + 1, right_limit + 1)):
@@ -60,16 +60,11 @@ def neighbors(state):
             candidates.append((steps, crab, candidate))
     return candidates
 
-
-
-def h(coords, end):
-    pass
-
 costs = {"A" : 1, "B" : 10, "C" : 100, "D" : 1000}
 def endp(rooms):
     return all(all(x == sources[n] for x in room) for n, room in rooms.items())
 
-def search(start):
+def search(start, roomsize):
     start = (frozenset(), start)
     table = {start : 0}
     counter = count()
@@ -83,7 +78,7 @@ def search(start):
         if not state[0] and endp(state[1]):
             return c
 
-        for steps, crab, state2 in neighbors(state):
+        for steps, crab, state2 in neighbors(state, roomsize):
             d1 = table.get(state2, float("+inf"))
             d2 = c + steps * costs[crab]
             if d2 < d1:
@@ -93,6 +88,11 @@ def search(start):
     # print(len(table), len(heap))
     # return table
 
+def solve1(start):
+    return search(start, 2)
+
+def solve2(start):
+    return search(start, 4)
 
 sampler = """#############
 #...........#
@@ -108,16 +108,17 @@ sample = parse(sampler.split("\n"))
 # for candidate in neighbors(moved):
 #     print(candidate)
 
-print(search(sample))
+# print(solve1(sample))
 
-addition = """  #D#C#B#A#
-  #D#B#A#C#"""
+addition = ["  #D#C#B#A#\n", "  #D#B#A#C#\n"]
 
 with open("../input/23.txt") as f:
     dataraw = f.readlines()
     data = parse(dataraw)
+    data2raw = dataraw[:3] + addition + dataraw[3:]
+    data2 = parse(data2raw)
 
-# print(search(data))
+# print(solve1(data))
 
 
 sample2r = """#############
@@ -128,4 +129,5 @@ sample2r = """#############
   #A#D#C#A#
   #########"""
 sample2 = parse(sample2r.split("\n"))
-# print(search(sample2))
+# print(solve2(sample2))
+print(solve2(data2))
