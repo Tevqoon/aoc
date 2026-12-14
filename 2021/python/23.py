@@ -12,12 +12,11 @@ from itertools import chain, count
 # Naively, it also seems like any time one can move into a room, it should
 # (in the sense that waiting longer would produce an at best equivalent solution)
 
-def parse(data):
+def parse(lines):
     # Pair of rooms, corridor
     # Each room is a pair of its position and its inhabitants
-    _, dots, crabs1, crabs2, *_ = data.split("\n")
-    # n = dots.count(".")
-    rooms = frozendict({i - 1 : (c1, c2) for i, (c1, c2) in enumerate(zip(crabs1, crabs2)) if c1 != "#"})  # noqa: F821
+    crabs = lines[2:-1]
+    rooms = frozendict({i - 1 : crabs for i, crabs in enumerate(zip(*crabs)) if crabs[0] != "#"})  # noqa: F821
     return rooms
 
 targets = {"A" : 2, "B" : 4, "C" : 6, "D" : 8}
@@ -67,8 +66,10 @@ def h(coords, end):
     pass
 
 costs = {"A" : 1, "B" : 10, "C" : 100, "D" : 1000}
-end = frozendict({2 : ("A", "A"), 4 : ("B", "B"), 6 : ("C", "C"), 8 : ("D", "D")})  # noqa: F821
-def search(start, end=end):
+def endp(rooms):
+    return all(all(x == sources[n] for x in room) for n, room in rooms.items())
+
+def search(start):
     start = (frozenset(), start)
     table = {start : 0}
     counter = count()
@@ -79,8 +80,8 @@ def search(start, end=end):
 
         if c > table[state]:
             continue
-        if not state[0] and state[1] == end:
-            break
+        if not state[0] and endp(state[1]):
+            return c
 
         for steps, crab, state2 in neighbors(state):
             d1 = table.get(state2, float("+inf"))
@@ -88,8 +89,9 @@ def search(start, end=end):
             if d2 < d1:
                 table[state2] = d2
                 heapq.heappush(heap, (d2, next(counter), state2))
-    print(len(table), len(heap))
-    return table[(frozenset(), end)]
+    assert False
+    # print(len(table), len(heap))
+    # return table
 
 
 sampler = """#############
@@ -97,7 +99,7 @@ sampler = """#############
 ###B#C#B#D###
   #A#D#C#A#
   #########"""
-sample = parse(sampler)
+sample = parse(sampler.split("\n"))
 # print(sample)
 # for candidate in neighbors((frozenset(), sample)):
 #     print(candidate)
@@ -108,10 +110,22 @@ sample = parse(sampler)
 
 print(search(sample))
 
-with open("../input/23.txt") as f:
-    data = parse(f.read())
-
-print(search(data))
-
 addition = """  #D#C#B#A#
   #D#B#A#C#"""
+
+with open("../input/23.txt") as f:
+    dataraw = f.readlines()
+    data = parse(dataraw)
+
+# print(search(data))
+
+
+sample2r = """#############
+#...........#
+###B#C#B#D###
+  #D#C#B#A#
+  #D#B#A#C#
+  #A#D#C#A#
+  #########"""
+sample2 = parse(sample2r.split("\n"))
+# print(search(sample2))
