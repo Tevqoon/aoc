@@ -51,7 +51,7 @@ def run(instrs, inp):
         step(state, instr, data, inp)
     return state
 
-def solve1(program):
+def solve1_old(program):
     for i in range(int(1e14 - 1), int(1e13), -1):
         if i % 100000 == 0:
             print(i)
@@ -127,20 +127,43 @@ triples = [(1, 15, 15),
            (26, -2, 12),
            (26, -16, 10),
            (26, -14, 13)]
-triples.reverse()
 
 # The idea is the same as 2026 day 11 - Figure out the function,
 # invert it.
 # def preimage(t, flag, a, b, w):
 
-def solve(triples):
-    options = [(0, "")]
-
-    for flag, a, b in triples:
-        new = []
-        for x, nstr in options:
+def solve1(triples):
+    options = {0: ""}                     # z after the current step -> best suffix of digits
+    for i in reversed(range(len(triples))):
+        flag, a, b = triples[i]
+        bound = 26 ** sum(1 for f, _, _ in triples[:i] if f == 1)
+        new = {}
+        for t, s in options.items():
             for w in range(1, 10):
-                for z in preimage(x, flag, a, b, w):
-                    new.append((z, str(w) + nstr))
+                for z in preimage(t, flag, a, b, w):
+                    if 0 <= z < bound:
+                        cand = str(w) + s
+                        if z not in new or cand > new[z]:   # max for largest
+                            new[z] = cand
         options = new
-    return options
+    return options[0]                      # the run must start from z = 0
+
+def solve2(triples):
+    options = {0: ""}                     # z after the current step -> best suffix of digits
+    for i in reversed(range(len(triples))):
+        flag, a, b = triples[i]
+        bound = 26 ** sum(1 for f, _, _ in triples[:i] if f == 1)
+        new = {}
+        for t, s in options.items():
+            for w in range(1, 10):
+                for z in preimage(t, flag, a, b, w):
+                    if 0 <= z < bound:
+                        cand = str(w) + s
+                        if z not in new or cand < new[z]:   # min for smallest
+                            new[z] = cand
+        options = new
+    return options[0]                      # the run must start from z = 0
+
+
+print(solve1(triples))
+print(solve2(triples))
