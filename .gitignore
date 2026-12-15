@@ -10,5 +10,6 @@ compiled/
 
 # Puzzle inputs (not redistributable)
 /*/input/
-/2026/python/sol.pdf
-/2026/python/graph.gv
+*.pdf
+*.svg
+*.gv
